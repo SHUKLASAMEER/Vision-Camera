@@ -1,6 +1,8 @@
 import { ChevronDown } from 'lucide-react'
 
-function Field({ label, type = 'text', placeholder, options, defaultValue, className = '' }) {
+function Field({ label, type = 'text', placeholder, options, className = '', error, ...rest }) {
+  const borderClass = error ? 'border-red-400' : 'border-gray-200'
+
   return (
     <div className={className}>
       <label className="mb-1.5 block text-xs font-medium italic text-gray-500">
@@ -9,8 +11,8 @@ function Field({ label, type = 'text', placeholder, options, defaultValue, class
       {type === 'select' ? (
         <div className="relative">
           <select
-            defaultValue={defaultValue}
-            className="w-full appearance-none rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-700 focus:outline-none"
+            className={`w-full appearance-none rounded-lg border px-3 py-2.5 text-sm text-gray-700 focus:outline-none ${borderClass}`}
+            {...rest}
           >
             <option value="">{placeholder}</option>
             {options?.map((option) => (
@@ -28,10 +30,11 @@ function Field({ label, type = 'text', placeholder, options, defaultValue, class
         <input
           type={type}
           placeholder={placeholder}
-          defaultValue={defaultValue}
-          className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none"
+          className={`w-full rounded-lg border px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none ${borderClass}`}
+          {...rest}
         />
       )}
+      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
   )
 }

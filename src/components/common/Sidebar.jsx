@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Hexagon, ChevronDown, LogOut } from 'lucide-react'
 import { NAV_ITEMS } from '@/constants/navigation'
+import { useAuth } from '@/hooks/useAuth'
 
 function isChildActive(item, pathname) {
   return item.children?.some((child) => pathname === child.path)
@@ -9,11 +10,18 @@ function isChildActive(item, pathname) {
 
 function Sidebar() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { logout } = useAuth()
   const [expanded, setExpanded] = useState(() =>
     NAV_ITEMS.filter((item) => item.children && isChildActive(item, pathname)).map(
       (item) => item.path,
     ),
   )
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
+  }
 
   const toggleExpanded = (path) => {
     setExpanded((prev) =>
@@ -98,6 +106,7 @@ function Sidebar() {
 
       <button
         type="button"
+        onClick={handleLogout}
         className="mx-3 mb-4 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
       >
         <LogOut size={18} />

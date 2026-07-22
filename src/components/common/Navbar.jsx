@@ -1,8 +1,11 @@
 import { Bell } from 'lucide-react'
 import SearchBar from '@/components/common/SearchBar'
 import Avatar from '@/components/common/Avatar'
+import { useAuth } from '@/hooks/useAuth'
 
-function Navbar({ userName, userRole }) {
+function Navbar() {
+  const { user } = useAuth()
+
   return (
     <header className="flex items-center gap-6 border-b border-gray-200 bg-white px-6 py-4">
       <SearchBar
@@ -22,8 +25,8 @@ function Navbar({ userName, userRole }) {
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="text-sm font-semibold text-gray-900">{userName}</p>
-            <p className="text-xs text-gray-500">{userRole}</p>
+            <p className="text-sm font-semibold text-gray-900">{user?.name}</p>
+            <p className="text-xs text-gray-500">{user?.role}</p>
           </div>
           <Avatar size={40} />
         </div>

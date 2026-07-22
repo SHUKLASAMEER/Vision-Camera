@@ -14,7 +14,7 @@ function DashboardLayout() {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />
         <div className="flex flex-1 flex-col overflow-hidden">
-          <Navbar userName="Anjali Sharma" userRole="Admin Manager" />
+          <Navbar />
           <main className="flex-1 overflow-y-auto bg-white px-8 py-6">
             <Outlet />
           </main>
