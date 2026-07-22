@@ -8,12 +8,12 @@ function isChildActive(item, pathname) {
   return item.children?.some((child) => pathname === child.path)
 }
 
-function Sidebar() {
+function Sidebar({ navItems = NAV_ITEMS }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { logout } = useAuth()
   const [expanded, setExpanded] = useState(() =>
-    NAV_ITEMS.filter((item) => item.children && isChildActive(item, pathname)).map(
+    navItems.filter((item) => item.children && isChildActive(item, pathname)).map(
       (item) => item.path,
     ),
   )
@@ -37,7 +37,7 @@ function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-1 px-3 py-4">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon
           const hasChildren = Boolean(item.children)
           const active = hasChildren

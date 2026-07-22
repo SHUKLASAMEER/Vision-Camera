@@ -5,9 +5,10 @@ import Field from '@/components/common/Field'
 import PasswordField from '@/components/auth/PasswordField'
 import Button from '@/components/common/Button'
 import { useAuth } from '@/hooks/useAuth'
+import { ROLE_HOME } from '@/utils/auth'
 
 function Login() {
-  const { login, isAuthenticated } = useAuth()
+  const { login, user, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [email, setEmail] = useState('')
@@ -17,9 +18,9 @@ function Login() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true })
+      navigate(ROLE_HOME[user?.roleKey] ?? '/', { replace: true })
     }
-  }, [isAuthenticated, navigate])
+  }, [isAuthenticated, user, navigate])
 
   const handleSubmit = (event) => {
     event.preventDefault()
@@ -38,7 +39,7 @@ function Login() {
       return
     }
 
-    navigate('/', { replace: true })
+    navigate(ROLE_HOME[result.user.roleKey] ?? '/', { replace: true })
   }
 
   return (

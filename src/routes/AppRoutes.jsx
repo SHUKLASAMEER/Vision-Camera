@@ -13,13 +13,23 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={<Login />} />
 
-      <Route element={<ProtectedRoute />}>
+      <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
         <Route element={<DashboardLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/inventory/in-stock" element={<InStock />} />
           <Route path="/inventory/sold" element={<Sold />} />
           <Route path="/client/add" element={<AddClient />} />
           <Route path="/client/view" element={<ViewClient />} />
+        </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute allowedRoles={['subadmin']} />}>
+        <Route element={<DashboardLayout />}>
+          <Route path="/subadmin" element={<Dashboard />} />
+          <Route path="/subadmin/inventory/in-stock" element={<InStock />} />
+          <Route path="/subadmin/inventory/sold" element={<Sold />} />
+          <Route path="/subadmin/client/add" element={<AddClient />} />
+          <Route path="/subadmin/client/view" element={<ViewClient />} />
         </Route>
       </Route>
 

@@ -8,13 +8,12 @@ import {
   Users,
 } from 'lucide-react'
 
-export function getPageTitle(pathname) {
-  for (const item of NAV_ITEMS) {
-    if (item.path === pathname) return item.label
-    const child = item.children?.find((c) => c.path === pathname)
-    if (child) return child.label
-  }
-  return ''
+// Base path each role's dashboard tree is mounted under. Admin keeps the
+// bare paths ("/", "/inventory/..."); Sub Admin reuses the same tree
+// prefixed with "/subadmin" so both roles share NAV_ITEMS and every page.
+export const ROLE_BASE_PATH = {
+  admin: '',
+  subadmin: '/subadmin',
 }
 
 export const NAV_ITEMS = [
@@ -42,3 +41,24 @@ export const NAV_ITEMS = [
     ],
   },
 ]
+
+export function getNavItems(basePath = '') {
+  return NAV_ITEMS.map((item) => ({
+    ...item,
+    path: item.path === '/' ? basePath || '/' : `${basePath}${item.path}`,
+    children: item.children?.map((child) => ({
+      ...child,
+      path: `${basePath}${child.path}`,
+    })),
+  }))
+}
+
+export function getPageTitle(pathname, basePath = '') {
+  const items = getNavItems(basePath)
+  for (const item of items) {
+    if (item.path === pathname) return item.label
+    const child = item.children?.find((c) => c.path === pathname)
+    if (child) return child.label
+  }
+  return ''
+}

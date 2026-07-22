@@ -1,23 +1,37 @@
 const STORAGE_KEY = 'vision_camera_user'
 
-// Mock credentials — swap loginRequest's internals for a real API call later.
+// Mock user directory — swap loginRequest's internals for a real API call later.
 // Keep the { success, user } / { success, error } return shape so callers
 // (AuthContext) never have to change.
-const MOCK_CREDENTIALS = {
-  email: 'admin@visioncamera.com',
-  password: 'admin@123',
-}
+const USERS = [
+  {
+    email: 'admin@visioncamera.com',
+    password: 'admin@123',
+    name: 'Anjali Sharma',
+    role: 'Admin Manager',
+    roleKey: 'admin',
+  },
+  {
+    email: 'subadmin@visioncamera.com',
+    password: 'subadmin@123',
+    name: 'Anjali Sharma',
+    role: 'Sub Admin',
+    roleKey: 'subadmin',
+  },
+]
 
-const MOCK_USER = {
-  email: 'admin@visioncamera.com',
-  name: 'Anjali Sharma',
-  role: 'Admin Manager',
+// Where each role lands after login / where role-gated routes send them back to.
+export const ROLE_HOME = {
+  admin: '/',
+  subadmin: '/subadmin',
 }
 
 export function loginRequest(email, password) {
-  if (email === MOCK_CREDENTIALS.email && password === MOCK_CREDENTIALS.password) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_USER))
-    return { success: true, user: MOCK_USER }
+  const match = USERS.find((u) => u.email === email && u.password === password)
+  if (match) {
+    const { password: _password, ...user } = match
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user))
+    return { success: true, user }
   }
   return { success: false, error: 'Invalid email or password.' }
 }

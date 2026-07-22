@@ -2,17 +2,21 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from '@/components/common/Sidebar'
 import Navbar from '@/components/common/Navbar'
 import TopTitleBar from '@/components/common/TopTitleBar'
-import { getPageTitle } from '@/constants/navigation'
+import { getPageTitle, getNavItems, ROLE_BASE_PATH } from '@/constants/navigation'
+import { useAuth } from '@/hooks/useAuth'
 
 function DashboardLayout() {
   const { pathname } = useLocation()
-  const title = getPageTitle(pathname)
+  const { user } = useAuth()
+  const basePath = ROLE_BASE_PATH[user?.roleKey] ?? ''
+  const navItems = getNavItems(basePath)
+  const title = getPageTitle(pathname, basePath)
 
   return (
     <div className="flex h-screen flex-col">
       <TopTitleBar title={title} />
       <div className="flex flex-1 overflow-hidden">
-        <Sidebar />
+        <Sidebar navItems={navItems} />
         <div className="flex flex-1 flex-col overflow-hidden">
           <Navbar />
           <main className="flex-1 overflow-y-auto bg-white px-8 py-6">
