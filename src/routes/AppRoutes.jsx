@@ -7,6 +7,7 @@ import InStock from '@/pages/Inventory/InStock'
 import Sold from '@/pages/Inventory/Sold'
 import AddClient from '@/pages/Client/AddClient'
 import ViewClient from '@/pages/Client/ViewClient'
+import { ROLE_HOME } from '@/utils/auth'
 
 function AppRoutes() {
   return (
@@ -24,8 +25,13 @@ function AppRoutes() {
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={['subadmin']} />}>
+        {/* Sub Admin has no Dashboard — bounce these to their first allowed page. */}
+        <Route path="/subadmin" element={<Navigate to={ROLE_HOME.subadmin} replace />} />
+        <Route
+          path="/subadmin/dashboard"
+          element={<Navigate to={ROLE_HOME.subadmin} replace />}
+        />
         <Route element={<DashboardLayout />}>
-          <Route path="/subadmin" element={<Dashboard />} />
           <Route path="/subadmin/inventory/in-stock" element={<InStock />} />
           <Route path="/subadmin/inventory/sold" element={<Sold />} />
           <Route path="/subadmin/client/add" element={<AddClient />} />

@@ -9,8 +9,8 @@ function DashboardLayout() {
   const { pathname } = useLocation()
   const { user } = useAuth()
   const basePath = ROLE_BASE_PATH[user?.roleKey] ?? ''
-  const navItems = getNavItems(basePath)
-  const title = getPageTitle(pathname, basePath)
+  const navItems = getNavItems(basePath, user?.roleKey)
+  const title = getPageTitle(pathname, basePath, user?.roleKey)
 
   return (
     <div className="flex h-screen flex-col">

@@ -21,6 +21,7 @@ export const NAV_ITEMS = [
     label: 'Dashboard',
     path: '/',
     icon: LayoutGrid,
+    roles: ['admin'],
   },
   {
     label: 'Inventory',
@@ -42,8 +43,12 @@ export const NAV_ITEMS = [
   },
 ]
 
-export function getNavItems(basePath = '') {
-  return NAV_ITEMS.map((item) => ({
+function isVisibleForRole(item, roleKey) {
+  return !item.roles || item.roles.includes(roleKey)
+}
+
+export function getNavItems(basePath = '', roleKey) {
+  return NAV_ITEMS.filter((item) => isVisibleForRole(item, roleKey)).map((item) => ({
     ...item,
     path: item.path === '/' ? basePath || '/' : `${basePath}${item.path}`,
     children: item.children?.map((child) => ({
@@ -53,12 +58,20 @@ export function getNavItems(basePath = '') {
   }))
 }
 
-export function getPageTitle(pathname, basePath = '') {
-  const items = getNavItems(basePath)
+export function getPageTitle(pathname, basePath = '', roleKey) {
+  const items = getNavItems(basePath, roleKey)
   for (const item of items) {
     if (item.path === pathname) return item.label
     const child = item.children?.find((c) => c.path === pathname)
     if (child) return child.label
   }
   return ''
+}
+
+// First route a role should land on — used for post-login redirects and
+// for bouncing a role away from a page it isn't allowed to see.
+export function getFirstRoutePath(basePath = '', roleKey) {
+  const [first] = getNavItems(basePath, roleKey)
+  if (!first) return basePath || '/'
+  return first.children?.[0]?.path ?? first.path
 }

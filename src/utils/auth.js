@@ -1,3 +1,5 @@
+import { getFirstRoutePath, ROLE_BASE_PATH } from '@/constants/navigation'
+
 const STORAGE_KEY = 'vision_camera_user'
 
 // Mock user directory — swap loginRequest's internals for a real API call later.
@@ -21,9 +23,10 @@ const USERS = [
 ]
 
 // Where each role lands after login / where role-gated routes send them back to.
+// Derived from NAV_ITEMS so it always points at the first page a role can see.
 export const ROLE_HOME = {
-  admin: '/',
-  subadmin: '/subadmin',
+  admin: getFirstRoutePath(ROLE_BASE_PATH.admin, 'admin'),
+  subadmin: getFirstRoutePath(ROLE_BASE_PATH.subadmin, 'subadmin'),
 }
 
 export function loginRequest(email, password) {
