@@ -7,13 +7,14 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react'
+import { ROLE_KEYS } from '@/shared/models/role.model'
 
 // Base path each role's dashboard tree is mounted under. Admin keeps the
 // bare paths ("/", "/inventory/..."); Sub Admin reuses the same tree
 // prefixed with "/subadmin" so both roles share NAV_ITEMS and every page.
 export const ROLE_BASE_PATH = {
-  admin: '',
-  subadmin: '/subadmin',
+  [ROLE_KEYS.ADMIN]: '',
+  [ROLE_KEYS.SUBADMIN]: '/subadmin',
 }
 
 export const NAV_ITEMS = [
@@ -21,7 +22,7 @@ export const NAV_ITEMS = [
     label: 'Dashboard',
     path: '/',
     icon: LayoutGrid,
-    roles: ['admin'],
+    roles: [ROLE_KEYS.ADMIN],
   },
   {
     label: 'Inventory',

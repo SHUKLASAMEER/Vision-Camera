@@ -15,11 +15,15 @@ function Field({ label, type = 'text', placeholder, options, className = '', err
             {...rest}
           >
             <option value="">{placeholder}</option>
-            {options?.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
+            {options?.map((option) => {
+              const optionValue = typeof option === 'object' ? option.value : option
+              const optionLabel = typeof option === 'object' ? option.label : option
+              return (
+                <option key={optionValue} value={optionValue}>
+                  {optionLabel}
+                </option>
+              )
+            })}
           </select>
           <ChevronDown
             size={16}

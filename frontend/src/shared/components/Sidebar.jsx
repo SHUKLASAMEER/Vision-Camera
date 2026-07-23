@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Hexagon, ChevronDown, LogOut } from 'lucide-react'
-import { NAV_ITEMS } from '@/constants/navigation'
-import { useAuth } from '@/hooks/useAuth'
+import { NAV_ITEMS } from '@/shared/constants/navigation'
+import { useAuth } from '@/shared/hooks/useAuth'
 
 function isChildActive(item, pathname) {
   return item.children?.some((child) => pathname === child.path)

@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom'
-import { useAuth } from '@/hooks/useAuth'
-import { ROLE_HOME } from '@/utils/auth'
+import { useAuth } from '@/shared/hooks/useAuth'
+import { ROLE_HOME } from '@/modules/auth/models/auth.model'
 
 function ProtectedRoute({ allowedRoles }) {
   const { user, isAuthenticated } = useAuth()

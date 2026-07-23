@@ -1,42 +1,43 @@
-import { getFirstRoutePath, ROLE_BASE_PATH } from '@/constants/navigation'
+import { apiClient } from '@/shared/services/apiClient'
+import { getFirstRoutePath, ROLE_BASE_PATH } from '@/shared/constants/navigation'
+import { ROLE_KEYS, ROLE_LABELS } from '@/shared/models/role.model'
 
 const STORAGE_KEY = 'vision_camera_user'
-
-// Mock user directory — swap loginRequest's internals for a real API call later.
-// Keep the { success, user } / { success, error } return shape so callers
-// (AuthContext) never have to change.
-const USERS = [
-  {
-    email: 'admin@visioncamera.com',
-    password: 'admin@123',
-    name: 'Anjali Sharma',
-    role: 'Admin Manager',
-    roleKey: 'admin',
-  },
-  {
-    email: 'subadmin@visioncamera.com',
-    password: 'subadmin@123',
-    name: 'Anjali Sharma',
-    role: 'Sub Admin',
-    roleKey: 'subadmin',
-  },
-]
+const TOKEN_KEY = 'vision_camera_token'
 
 // Where each role lands after login / where role-gated routes send them back to.
 // Derived from NAV_ITEMS so it always points at the first page a role can see.
 export const ROLE_HOME = {
-  admin: getFirstRoutePath(ROLE_BASE_PATH.admin, 'admin'),
-  subadmin: getFirstRoutePath(ROLE_BASE_PATH.subadmin, 'subadmin'),
+  [ROLE_KEYS.ADMIN]: getFirstRoutePath(ROLE_BASE_PATH[ROLE_KEYS.ADMIN], ROLE_KEYS.ADMIN),
+  [ROLE_KEYS.SUBADMIN]: getFirstRoutePath(
+    ROLE_BASE_PATH[ROLE_KEYS.SUBADMIN],
+    ROLE_KEYS.SUBADMIN,
+  ),
 }
 
-export function loginRequest(email, password) {
-  const match = USERS.find((u) => u.email === email && u.password === password)
-  if (match) {
-    const { password: _password, ...user } = match
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user))
-    return { success: true, user }
+// The backend returns { id, email, name, role } where role is the raw key
+// ('admin'/'subadmin'). The UI has always shown a friendlier label
+// ('Admin Manager'/'Sub Admin') in the Navbar, so keep both: roleKey for
+// routing/authorization, role for display.
+function toClientUser(user) {
+  return {
+    ...user,
+    roleKey: user.role,
+    role: ROLE_LABELS[user.role] ?? user.role,
   }
-  return { success: false, error: 'Invalid email or password.' }
+}
+
+export async function loginRequest(email, password) {
+  try {
+    const response = await apiClient.post('/auth/login', { email, password })
+    const { token, user } = response.data
+    const clientUser = toClientUser(user)
+    localStorage.setItem(TOKEN_KEY, token)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clientUser))
+    return { success: true, user: clientUser }
+  } catch (error) {
+    return { success: false, error: error.message || 'Invalid email or password.' }
+  }
 }
 
 export function getStoredUser() {
@@ -46,4 +47,5 @@ export function getStoredUser() {
 
 export function clearStoredUser() {
   localStorage.removeItem(STORAGE_KEY)
+  localStorage.removeItem(TOKEN_KEY)
 }

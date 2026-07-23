@@ -1,7 +1,7 @@
-import Card from '@/components/common/Card'
-import Button from '@/components/common/Button'
+import Card from '@/shared/components/Card'
+import DropdownMenu from '@/shared/components/DropdownMenu'
 
-function ClientCard({ client }) {
+function ClientCard({ client, onEdit, onAssignDevices, onDelete }) {
   return (
     <Card className="px-5 py-4">
       <div className="flex items-start justify-between">
@@ -27,7 +27,13 @@ function ClientCard({ client }) {
             <dd className="font-medium text-gray-900">{client.companyName}</dd>
           </div>
         </dl>
-        <Button>Generate Report</Button>
+        <DropdownMenu
+          items={[
+            { label: 'Edit', onClick: () => onEdit(client) },
+            { label: 'Assign Devices', onClick: () => onAssignDevices(client) },
+            { label: 'Delete', onClick: () => onDelete(client), danger: true },
+          ]}
+        />
       </div>
 
       <div className="mt-3 border-t border-gray-100 pt-3 text-sm">

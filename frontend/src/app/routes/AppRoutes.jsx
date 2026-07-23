@@ -1,41 +1,45 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import ProtectedRoute from '@/routes/ProtectedRoute'
-import DashboardLayout from '@/layouts/DashboardLayout'
-import Login from '@/pages/Auth/Login'
-import Dashboard from '@/pages/Dashboard/Dashboard'
-import InStock from '@/pages/Inventory/InStock'
-import Sold from '@/pages/Inventory/Sold'
-import AddClient from '@/pages/Client/AddClient'
-import ViewClient from '@/pages/Client/ViewClient'
-import { ROLE_HOME } from '@/utils/auth'
+import ProtectedRoute from '@/app/routes/ProtectedRoute'
+import DashboardLayout from '@/shared/layouts/DashboardLayout'
+import LoginView from '@/modules/auth/views/LoginView'
+import DashboardView from '@/modules/dashboard/views/DashboardView'
+import InStockView from '@/modules/inventory/views/InStockView'
+import SoldView from '@/modules/inventory/views/SoldView'
+import AddClientView from '@/modules/client/views/AddClientView'
+import ViewClientView from '@/modules/client/views/ViewClientView'
+import { ROLE_HOME } from '@/modules/auth/models/auth.model'
+import { ROLE_KEYS } from '@/shared/models/role.model'
 
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={<LoginView />} />
 
-      <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+      <Route element={<ProtectedRoute allowedRoles={[ROLE_KEYS.ADMIN]} />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/inventory/in-stock" element={<InStock />} />
-          <Route path="/inventory/sold" element={<Sold />} />
-          <Route path="/client/add" element={<AddClient />} />
-          <Route path="/client/view" element={<ViewClient />} />
+          <Route path="/" element={<DashboardView />} />
+          <Route path="/inventory/in-stock" element={<InStockView />} />
+          <Route path="/inventory/sold" element={<SoldView />} />
+          <Route path="/client/add" element={<AddClientView />} />
+          <Route path="/client/view" element={<ViewClientView />} />
         </Route>
       </Route>
 
-      <Route element={<ProtectedRoute allowedRoles={['subadmin']} />}>
+      <Route element={<ProtectedRoute allowedRoles={[ROLE_KEYS.SUBADMIN]} />}>
         {/* Sub Admin has no Dashboard — bounce these to their first allowed page. */}
-        <Route path="/subadmin" element={<Navigate to={ROLE_HOME.subadmin} replace />} />
+        <Route
+          path="/subadmin"
+          element={<Navigate to={ROLE_HOME[ROLE_KEYS.SUBADMIN]} replace />}
+        />
         <Route
           path="/subadmin/dashboard"
-          element={<Navigate to={ROLE_HOME.subadmin} replace />}
+          element={<Navigate to={ROLE_HOME[ROLE_KEYS.SUBADMIN]} replace />}
         />
         <Route element={<DashboardLayout />}>
-          <Route path="/subadmin/inventory/in-stock" element={<InStock />} />
-          <Route path="/subadmin/inventory/sold" element={<Sold />} />
-          <Route path="/subadmin/client/add" element={<AddClient />} />
-          <Route path="/subadmin/client/view" element={<ViewClient />} />
+          <Route path="/subadmin/inventory/in-stock" element={<InStockView />} />
+          <Route path="/subadmin/inventory/sold" element={<SoldView />} />
+          <Route path="/subadmin/client/add" element={<AddClientView />} />
+          <Route path="/subadmin/client/view" element={<ViewClientView />} />
         </Route>
       </Route>
 

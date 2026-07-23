@@ -1,0 +1,103 @@
+import { Plus } from 'lucide-react'
+import PageHeader from '@/shared/components/PageHeader'
+import Button from '@/shared/components/Button'
+import Field from '@/shared/components/Field'
+import Table from '@/shared/components/Table'
+import ConfirmDialog from '@/shared/components/ConfirmDialog'
+import DetailsModal from '@/shared/components/DetailsModal'
+import SoldFormModal from '@/modules/inventory/views/components/SoldFormModal'
+import SellFromStockModal from '@/modules/inventory/views/components/SellFromStockModal'
+import { useSoldPresenter } from '@/modules/inventory/presenters/useSoldPresenter'
+
+function SoldView() {
+  const {
+    rows,
+    columns,
+    loading,
+    filters,
+    productNameOptions,
+    partCodeOptions,
+    conditionOptions,
+    sort,
+    onFilterChange,
+    onSort,
+    onAddNew,
+    confirmDialogProps,
+    detailsModalProps,
+    clientDetailsModalProps,
+    form,
+    addForm,
+  } = useSoldPresenter()
+
+  return (
+    <div>
+      <PageHeader
+        title="Sold"
+        subtitle="Optimize inventory levels to reduce costs and improve service."
+        action={
+          <Button onClick={onAddNew}>
+            <Plus size={16} />
+            Add New
+          </Button>
+        }
+      />
+
+      <div className="mt-6 grid grid-cols-4 gap-4">
+        <Field
+          label="Part Name"
+          type="select"
+          placeholder="Part Name"
+          options={productNameOptions}
+          value={filters.productName ?? ''}
+          onChange={(e) => onFilterChange('productName', e.target.value)}
+        />
+        <Field
+          label="Part Code"
+          type="select"
+          placeholder="Part Code"
+          options={partCodeOptions}
+          value={filters.partCode}
+          onChange={(e) => onFilterChange('partCode', e.target.value)}
+        />
+        <Field
+          label="Client Name"
+          placeholder="Client Name"
+          value={filters.clientName}
+          onChange={(e) => onFilterChange('clientName', e.target.value)}
+        />
+        <Field
+          label="Device Condition"
+          type="select"
+          placeholder="Condition"
+          options={conditionOptions}
+          value={filters.condition}
+          onChange={(e) => onFilterChange('condition', e.target.value)}
+        />
+      </div>
+
+      <div className="mt-6">
+        {loading ? (
+          <div className="rounded-xl border border-gray-200 py-16 text-center text-sm text-gray-400">
+            Loading sold inventory…
+          </div>
+        ) : (
+          <Table
+            columns={columns}
+            data={rows}
+            sortBy={sort.sortBy}
+            sortDir={sort.sortDir}
+            onSort={onSort}
+          />
+        )}
+      </div>
+
+      <SellFromStockModal {...addForm} />
+      <SoldFormModal {...form} />
+      <DetailsModal {...detailsModalProps} />
+      <DetailsModal {...clientDetailsModalProps} />
+      <ConfirmDialog {...confirmDialogProps} confirmLabel="Delete" />
+    </div>
+  )
+}
+
+export default SoldView

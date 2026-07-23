@@ -1,7 +1,7 @@
 import { Bell } from 'lucide-react'
-import SearchBar from '@/components/common/SearchBar'
-import Avatar from '@/components/common/Avatar'
-import { useAuth } from '@/hooks/useAuth'
+import SearchBar from '@/shared/components/SearchBar'
+import Avatar from '@/shared/components/Avatar'
+import { useAuth } from '@/shared/hooks/useAuth'
 
 function Navbar() {
   const { user } = useAuth()

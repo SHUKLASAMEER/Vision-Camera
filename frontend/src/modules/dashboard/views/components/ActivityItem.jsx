@@ -1,4 +1,4 @@
-import Avatar from '@/components/common/Avatar'
+import Avatar from '@/shared/components/Avatar'
 
 function ActivityItem({ name, action, time }) {
   return (
