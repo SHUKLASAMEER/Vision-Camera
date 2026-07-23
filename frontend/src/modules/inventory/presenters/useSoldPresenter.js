@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
+import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import { getSoldColumns } from '@/modules/inventory/presenters/soldColumns'
 import {
   toSoldFormValues,
@@ -67,8 +68,14 @@ export function useSoldPresenter() {
     load()
   }, [load])
 
-  const productNameOptions = [...new Set(rows.map((row) => row.productName))]
-  const partCodeOptions = [...new Set(rows.map((row) => row.partCode))]
+  const productNameOptions = useMemo(
+    () => toSearchableOptions(rows, 'productName', ['partCode']),
+    [rows],
+  )
+  const partCodeOptions = useMemo(
+    () => toSearchableOptions(rows, 'partCode', ['productName']),
+    [rows],
+  )
 
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
@@ -134,6 +141,18 @@ export function useSoldPresenter() {
 
   const selectedInStockItem =
     inStockOptions.find((item) => String(item.id) === String(selectedInStockId)) ?? null
+
+  // Searchable Terminal ID options — matchable by terminal id, part name, or
+  // part code (mirrors the Part Name/Code dropdowns' multi-field search).
+  const terminalOptions = useMemo(
+    () =>
+      inStockOptions.map((item) => ({
+        value: item.id,
+        label: `${item.terminalId} — ${item.partName} (Qty: ${item.qty})`,
+        keywords: `${item.terminalId} ${item.partName} ${item.partCode}`,
+      })),
+    [inStockOptions],
+  )
 
   const selectTerminal = (id) => {
     setSelectedInStockId(id)
@@ -310,7 +329,7 @@ export function useSoldPresenter() {
     },
     addForm: {
       open: addOpen,
-      inStockOptions,
+      terminalOptions,
       selectedId: selectedInStockId,
       selectedItem: selectedInStockItem,
       values: addValues,

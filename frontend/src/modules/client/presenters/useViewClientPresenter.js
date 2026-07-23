@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
+import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import {
   toClientFormValues,
   toClientPayload,
@@ -57,8 +58,8 @@ export function useViewClientPresenter() {
     load()
   }, [load])
 
-  const clientNameOptions = [...new Set(clients.map((client) => client.clientName))]
-  const locationOptions = [...new Set(clients.map((client) => client.location))]
+  const clientNameOptions = useMemo(() => toSearchableOptions(clients, 'clientName'), [clients])
+  const locationOptions = useMemo(() => toSearchableOptions(clients, 'location'), [clients])
 
   const handleFilterChange = (key, value) => setFilters((prev) => ({ ...prev, [key]: value }))
 

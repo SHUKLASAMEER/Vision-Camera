@@ -1,11 +1,12 @@
 import Modal from '@/shared/components/Modal'
 import Field from '@/shared/components/Field'
+import SearchableSelect from '@/shared/components/SearchableSelect'
 import Button from '@/shared/components/Button'
 import { CONDITION_OPTIONS } from '@/modules/inventory/models/inventory.model'
 
 function SellFromStockModal({
   open,
-  inStockOptions,
+  terminalOptions,
   selectedId,
   selectedItem,
   values,
@@ -19,17 +20,13 @@ function SellFromStockModal({
   return (
     <Modal open={open} title="Sell From In-Stock Inventory" onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <Field
+        <SearchableSelect
           label="Terminal ID"
-          type="select"
           placeholder="Select a Terminal ID"
           value={selectedId}
-          onChange={(e) => onSelectTerminal(e.target.value)}
+          onChange={onSelectTerminal}
           error={errors.terminalId}
-          options={inStockOptions.map((item) => ({
-            value: item.id,
-            label: `${item.terminalId} — ${item.partName} (Qty: ${item.qty})`,
-          }))}
+          options={terminalOptions}
         />
         {selectedId && !selectedItem && (
           <p className="text-xs text-red-500">

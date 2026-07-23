@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import PageHeader from '@/shared/components/PageHeader'
 import Button from '@/shared/components/Button'
 import Field from '@/shared/components/Field'
+import SearchableSelect from '@/shared/components/SearchableSelect'
 import Table from '@/shared/components/Table'
 import ConfirmDialog from '@/shared/components/ConfirmDialog'
 import DetailsModal from '@/shared/components/DetailsModal'
@@ -41,21 +42,19 @@ function InStockView() {
       />
 
       <div className="mt-6 grid grid-cols-4 gap-4">
-        <Field
+        <SearchableSelect
           label="Part Name"
-          type="select"
           placeholder="Part Name"
           options={partNameOptions}
           value={filters.partName}
-          onChange={(e) => onFilterChange('partName', e.target.value)}
+          onChange={(value) => onFilterChange('partName', value)}
         />
-        <Field
+        <SearchableSelect
           label="Part Code"
-          type="select"
           placeholder="Part Code"
           options={partCodeOptions}
           value={filters.partCode}
-          onChange={(e) => onFilterChange('partCode', e.target.value)}
+          onChange={(value) => onFilterChange('partCode', value)}
         />
         <Field
           label="Supplier Name"

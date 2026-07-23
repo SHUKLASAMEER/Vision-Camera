@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
+import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import { getInStockColumns } from '@/modules/inventory/presenters/inStockColumns'
 import {
   toInStockFormValues,
@@ -63,8 +64,17 @@ export function useInStockPresenter() {
     load()
   }, [load])
 
-  const partNameOptions = [...new Set(rows.map((row) => row.partName))]
-  const partCodeOptions = [...new Set(rows.map((row) => row.partCode))]
+  // Searchable-dropdown options (name matches by name+code, code matches by
+  // code+name) — memoized so filtering in SearchableSelect only recomputes
+  // when the fetched rows actually change, not on every render.
+  const partNameOptions = useMemo(
+    () => toSearchableOptions(rows, 'partName', ['partCode']),
+    [rows],
+  )
+  const partCodeOptions = useMemo(
+    () => toSearchableOptions(rows, 'partCode', ['partName']),
+    [rows],
+  )
 
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }))

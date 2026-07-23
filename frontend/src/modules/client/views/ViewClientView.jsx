@@ -1,5 +1,6 @@
 import PageHeader from '@/shared/components/PageHeader'
 import Field from '@/shared/components/Field'
+import SearchableSelect from '@/shared/components/SearchableSelect'
 import ConfirmDialog from '@/shared/components/ConfirmDialog'
 import ClientCard from '@/modules/client/views/components/ClientCard'
 import ClientFormModal from '@/modules/client/views/components/ClientFormModal'
@@ -36,21 +37,19 @@ function ViewClientView() {
           value={filters.q}
           onChange={(e) => onFilterChange('q', e.target.value)}
         />
-        <Field
+        <SearchableSelect
           label="Client Name"
-          type="select"
           placeholder="Client Name"
           options={clientNameOptions}
           value={filters.clientName}
-          onChange={(e) => onFilterChange('clientName', e.target.value)}
+          onChange={(value) => onFilterChange('clientName', value)}
         />
-        <Field
+        <SearchableSelect
           label="Location"
-          type="select"
           placeholder="Location"
           options={locationOptions}
           value={filters.location}
-          onChange={(e) => onFilterChange('location', e.target.value)}
+          onChange={(value) => onFilterChange('location', value)}
         />
       </div>
 
