@@ -1,0 +1,12 @@
+[build]
+base = "frontend"
+command = "npm run build"
+publish = "dist"
+
+# React Router uses client-side routing — without this, Netlify would 404 on
+# any route that isn't the literal root (e.g. refreshing /login or
+# /inventory/in-stock), since it only serves the exact static files it built.
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
