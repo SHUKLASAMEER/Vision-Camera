@@ -1,5 +1,6 @@
 import { createContext, useState } from 'react'
 import { loginRequest, getStoredUser, clearStoredUser } from '@/modules/auth/models/auth.model'
+import { apiClient } from '@/shared/services/apiClient'
 
 export const AuthContext = createContext(null)
 
@@ -14,7 +15,12 @@ export function AuthProvider({ children }) {
     return result
   }
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await apiClient.post('/auth/logout')
+    } catch {
+      // Best-effort — the local session is cleared regardless.
+    }
     clearStoredUser()
     setUser(null)
   }

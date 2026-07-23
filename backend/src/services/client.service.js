@@ -1,5 +1,5 @@
 const clientRepository = require('../repositories/client.repository.mock')
-const activityService = require('../services/activity.service')
+const { notify } = require('../services/notify')
 const { applySearch, applyFilters, applySort } = require('../utils/queryHelpers')
 
 const SEARCH_FIELDS = ['clientName', 'companyName', 'location', 'assignTo']
@@ -19,9 +19,10 @@ function getClientById(id) {
 
 function addClient(payload, actor) {
   const client = clientRepository.add(payload)
-  activityService.record({
+  notify({
     type: 'client.created',
-    message: `Added new client ${client.clientName} (${client.companyName}).`,
+    title: 'Client Added',
+    message: `Client "${client.clientName}" has been created (${client.companyName}).`,
     actorId: actor?.id,
   })
   return client
@@ -30,9 +31,10 @@ function addClient(payload, actor) {
 function updateClient(id, payload, actor) {
   const client = clientRepository.update(id, payload)
   if (!client) return null
-  activityService.record({
+  notify({
     type: 'client.updated',
-    message: `Updated client details for ${client.clientName}.`,
+    title: 'Client Updated',
+    message: `Updated client details for "${client.clientName}".`,
     actorId: actor?.id,
   })
   return client
@@ -41,9 +43,10 @@ function updateClient(id, payload, actor) {
 function removeClient(id, actor) {
   const client = clientRepository.remove(id)
   if (!client) return null
-  activityService.record({
+  notify({
     type: 'client.deleted',
-    message: `Removed client ${client.clientName}.`,
+    title: 'Client Deleted',
+    message: `Removed client "${client.clientName}".`,
     actorId: actor?.id,
   })
   return client
@@ -52,9 +55,10 @@ function removeClient(id, actor) {
 function assignDevices(id, assignedDevices, actor) {
   const client = clientRepository.update(id, { assignedDevices })
   if (!client) return null
-  activityService.record({
+  notify({
     type: 'client.devices_assigned',
-    message: `Updated assigned devices for ${client.clientName}.`,
+    title: 'Device Assigned',
+    message: `Updated assigned devices for "${client.clientName}".`,
     actorId: actor?.id,
   })
   return client

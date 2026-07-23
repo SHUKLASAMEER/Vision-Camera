@@ -1,6 +1,6 @@
-import { Bell } from 'lucide-react'
 import SearchBar from '@/shared/components/SearchBar'
 import Avatar from '@/shared/components/Avatar'
+import NotificationBell from '@/shared/components/NotificationBell'
 import { useAuth } from '@/shared/hooks/useAuth'
 
 function Navbar() {
@@ -14,14 +14,7 @@ function Navbar() {
       />
 
       <div className="ml-auto flex items-center gap-5">
-        <button
-          type="button"
-          className="relative text-gray-500 hover:text-gray-700"
-          aria-label="Notifications"
-        >
-          <Bell size={22} />
-          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-red-500" />
-        </button>
+        <NotificationBell />
 
         <div className="flex items-center gap-3">
           <div className="text-right">

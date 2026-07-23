@@ -41,7 +41,9 @@ const me = asyncHandler(async (req, res) => {
 
 const logout = asyncHandler(async (req, res) => {
   // Stateless JWT — nothing to invalidate server-side; the client just
-  // discards the token.
+  // discards the token. Still record the logout as a notification.
+  const user = userRepository.findById(req.user.id)
+  authPresenter.logout(user)
   return success(res, { message: 'Logged out successfully.' })
 })
 

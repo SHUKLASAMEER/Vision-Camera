@@ -1,6 +1,6 @@
 const inventoryRepository = require('../repositories/inventory.repository.mock')
 const soldRepository = require('../repositories/sold.repository.mock')
-const activityService = require('../services/activity.service')
+const { notify } = require('../services/notify')
 const { applySearch, applyFilters, applySort } = require('../utils/queryHelpers')
 
 const IN_STOCK_SEARCH_FIELDS = ['terminalId', 'partName', 'partCode', 'supplierName', 'location']
@@ -33,9 +33,10 @@ function getInStockById(id) {
 
 function addInStock(payload, actor) {
   const item = inventoryRepository.add(payload)
-  activityService.record({
+  notify({
     type: 'inventory.created',
-    message: `Added ${item.qty} unit(s) of ${item.partName} to in-stock inventory.`,
+    title: 'Inventory Added',
+    message: `New inventory "${item.partName}" was added (${item.qty} unit(s)).`,
     actorId: actor?.id,
   })
   return item
@@ -44,9 +45,10 @@ function addInStock(payload, actor) {
 function updateInStock(id, payload, actor) {
   const item = inventoryRepository.update(id, payload)
   if (!item) return null
-  activityService.record({
+  notify({
     type: 'inventory.updated',
-    message: `Updated in-stock item ${item.partName} (Terminal ${item.terminalId}).`,
+    title: 'Inventory Updated',
+    message: `Updated in-stock item "${item.partName}" (Terminal ${item.terminalId}).`,
     actorId: actor?.id,
   })
   return item
@@ -55,9 +57,10 @@ function updateInStock(id, payload, actor) {
 function removeInStock(id, actor) {
   const item = inventoryRepository.remove(id)
   if (!item) return null
-  activityService.record({
+  notify({
     type: 'inventory.deleted',
-    message: `Removed ${item.partName} from in-stock inventory.`,
+    title: 'Inventory Deleted',
+    message: `Removed "${item.partName}" from in-stock inventory.`,
     actorId: actor?.id,
   })
   return item
@@ -81,9 +84,10 @@ function getSoldById(id) {
 // sellFromInStock() below, which is what the frontend's "Mark Sold" action uses.
 function addSold(payload, actor) {
   const item = soldRepository.add(payload)
-  activityService.record({
+  notify({
     type: 'inventory.sold',
-    message: `Recorded sale of ${item.productName} to ${item.clientName}.`,
+    title: 'Product Sold',
+    message: `Recorded sale of "${item.productName}" to ${item.clientName}.`,
     actorId: actor?.id,
   })
   return item
@@ -92,9 +96,10 @@ function addSold(payload, actor) {
 function updateSold(id, payload, actor) {
   const item = soldRepository.update(id, payload)
   if (!item) return null
-  activityService.record({
+  notify({
     type: 'sold.updated',
-    message: `Updated sold record for ${item.productName} (${item.clientName}).`,
+    title: 'Sold Record Updated',
+    message: `Updated sold record for "${item.productName}" (${item.clientName}).`,
     actorId: actor?.id,
   })
   return item
@@ -103,9 +108,10 @@ function updateSold(id, payload, actor) {
 function removeSold(id, actor) {
   const item = soldRepository.remove(id)
   if (!item) return null
-  activityService.record({
+  notify({
     type: 'sold.deleted',
-    message: `Removed sold record for ${item.productName}.`,
+    title: 'Sold Record Deleted',
+    message: `Removed sold record for "${item.productName}".`,
     actorId: actor?.id,
   })
   return item
@@ -145,9 +151,10 @@ function sellFromInStock(inStockId, payload, actor) {
     inStockItemId: source.id,
   })
 
-  activityService.record({
+  notify({
     type: 'inventory.sold',
-    message: `Sold ${qtyToSell} unit(s) of ${source.partName} to ${payload.clientName}.`,
+    title: 'Product Sold',
+    message: `Terminal ID ${source.terminalId} ("${source.partName}") has been marked as Sold to ${payload.clientName}.`,
     actorId: actor?.id,
   })
 
@@ -176,9 +183,10 @@ function restoreSold(soldId, actor) {
     })
   }
 
-  activityService.record({
+  notify({
     type: 'inventory.restored',
-    message: `Restored ${soldItem.qty} unit(s) of ${soldItem.productName} back to in-stock inventory.`,
+    title: 'Inventory Restored',
+    message: `Restored ${soldItem.qty} unit(s) of "${soldItem.productName}" back to in-stock inventory.`,
     actorId: actor?.id,
   })
 

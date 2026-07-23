@@ -1,5 +1,6 @@
 const authService = require('../services/auth.service')
 const jwtLib = require('../lib/jwt.lib')
+const { notify } = require('../services/notify')
 
 async function login(email, password) {
   const user = await authService.validateCredentials(email, password)
@@ -7,7 +8,23 @@ async function login(email, password) {
 
   const token = jwtLib.sign({ id: user.id, email: user.email, role: user.role })
 
+  notify({
+    type: 'auth.login',
+    title: 'Login Successful',
+    message: `${user.name} logged in.`,
+    actorId: user.id,
+  })
+
   return { user, token }
 }
 
-module.exports = { login }
+function logout(user) {
+  notify({
+    type: 'auth.logout',
+    title: 'Logout',
+    message: `${user?.name ?? 'A user'} logged out.`,
+    actorId: user?.id,
+  })
+}
+
+module.exports = { login, logout }
