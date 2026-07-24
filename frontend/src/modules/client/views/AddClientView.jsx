@@ -2,6 +2,7 @@ import { Plus, X } from 'lucide-react'
 import PageHeader from '@/shared/components/PageHeader'
 import Button from '@/shared/components/Button'
 import Field from '@/shared/components/Field'
+import SearchableSelect from '@/shared/components/SearchableSelect'
 import Card from '@/shared/components/Card'
 import { useAddClientPresenter } from '@/modules/client/presenters/useAddClientPresenter'
 
@@ -13,6 +14,7 @@ function AddClientView() {
     errors,
     devices,
     submitting,
+    employeeOptions,
     setField,
     setDeviceField,
     addDeviceRow,
@@ -35,10 +37,12 @@ function AddClientView() {
 
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate>
         <div className="mt-6 grid grid-cols-2 gap-6">
-          <Field
+          <SearchableSelect
             label="Assign"
+            placeholder="Assign Employee"
+            options={employeeOptions}
             value={values.assignTo}
-            onChange={(e) => setField('assignTo', e.target.value)}
+            onChange={(value) => setField('assignTo', value)}
             error={errors.assignTo}
           />
           <Field

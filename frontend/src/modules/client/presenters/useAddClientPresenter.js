@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
+import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import { toClientPayload, toAssignedDevicesPayload } from '@/modules/client/models/client.model'
 
 const EMPTY_CLIENT = { assignTo: '', clientName: '', phone: '', location: '', companyName: '' }
@@ -23,6 +24,16 @@ export function useAddClientPresenter() {
   const [errors, setErrors] = useState({})
   const [devices, setDevices] = useState([EMPTY_DEVICE_ROW])
   const [submitting, setSubmitting] = useState(false)
+  const [employees, setEmployees] = useState([])
+
+  useEffect(() => {
+    apiClient
+      .get('/employees')
+      .then((response) => setEmployees(response.data))
+      .catch(() => setEmployees([]))
+  }, [])
+
+  const employeeOptions = useMemo(() => toSearchableOptions(employees, 'fullName'), [employees])
 
   const setField = (key, value) => setValues((prev) => ({ ...prev, [key]: value }))
 
@@ -62,6 +73,7 @@ export function useAddClientPresenter() {
     errors,
     devices,
     submitting,
+    employeeOptions,
     setField,
     setDeviceField,
     addDeviceRow,

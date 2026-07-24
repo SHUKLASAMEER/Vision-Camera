@@ -1,16 +1,28 @@
 import Modal from '@/shared/components/Modal'
 import Field from '@/shared/components/Field'
+import SearchableSelect from '@/shared/components/SearchableSelect'
 import Button from '@/shared/components/Button'
 
-function ClientFormModal({ open, values, errors, submitting, onChange, onSubmit, onClose }) {
+function ClientFormModal({
+  open,
+  values,
+  errors,
+  submitting,
+  employeeOptions,
+  onChange,
+  onSubmit,
+  onClose,
+}) {
   return (
     <Modal open={open} title="Edit Client" onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div className="grid grid-cols-2 gap-4">
-          <Field
+          <SearchableSelect
             label="Assign"
+            placeholder="Assign Employee"
+            options={employeeOptions}
             value={values.assignTo}
-            onChange={(e) => onChange('assignTo', e.target.value)}
+            onChange={(value) => onChange('assignTo', value)}
             error={errors.assignTo}
           />
           <Field

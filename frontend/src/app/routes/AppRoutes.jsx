@@ -5,6 +5,7 @@ import LoginView from '@/modules/auth/views/LoginView'
 import DashboardView from '@/modules/dashboard/views/DashboardView'
 import InStockView from '@/modules/inventory/views/InStockView'
 import SoldView from '@/modules/inventory/views/SoldView'
+import EmployeeView from '@/modules/employee/views/EmployeeView'
 import AddClientView from '@/modules/client/views/AddClientView'
 import ViewClientView from '@/modules/client/views/ViewClientView'
 import { ROLE_HOME } from '@/modules/auth/models/auth.model'
@@ -18,6 +19,7 @@ function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={[ROLE_KEYS.ADMIN]} />}>
         <Route element={<DashboardLayout />}>
           <Route path="/" element={<DashboardView />} />
+          <Route path="/employee" element={<EmployeeView />} />
           <Route path="/inventory/in-stock" element={<InStockView />} />
           <Route path="/inventory/sold" element={<SoldView />} />
           <Route path="/client/add" element={<AddClientView />} />

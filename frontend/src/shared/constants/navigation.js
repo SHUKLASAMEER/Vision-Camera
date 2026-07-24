@@ -6,6 +6,7 @@ import {
   User,
   UserPlus,
   Users,
+  Contact,
 } from 'lucide-react'
 import { ROLE_KEYS } from '@/shared/models/role.model'
 
@@ -22,6 +23,12 @@ export const NAV_ITEMS = [
     label: 'Dashboard',
     path: '/',
     icon: LayoutGrid,
+    roles: [ROLE_KEYS.ADMIN],
+  },
+  {
+    label: 'Employee',
+    path: '/employee',
+    icon: Contact,
     roles: [ROLE_KEYS.ADMIN],
   },
   {

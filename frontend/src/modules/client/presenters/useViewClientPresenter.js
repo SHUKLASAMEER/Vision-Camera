@@ -30,6 +30,7 @@ export function useViewClientPresenter() {
   const [clients, setClients] = useState([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState(INITIAL_FILTERS)
+  const [employees, setEmployees] = useState([])
 
   const [editOpen, setEditOpen] = useState(false)
   const [editValues, setEditValues] = useState(toClientFormValues())
@@ -58,8 +59,16 @@ export function useViewClientPresenter() {
     load()
   }, [load])
 
+  useEffect(() => {
+    apiClient
+      .get('/employees')
+      .then((response) => setEmployees(response.data))
+      .catch(() => setEmployees([]))
+  }, [])
+
   const clientNameOptions = useMemo(() => toSearchableOptions(clients, 'clientName'), [clients])
   const locationOptions = useMemo(() => toSearchableOptions(clients, 'location'), [clients])
+  const employeeOptions = useMemo(() => toSearchableOptions(employees, 'fullName'), [employees])
 
   const handleFilterChange = (key, value) => setFilters((prev) => ({ ...prev, [key]: value }))
 
@@ -156,6 +165,7 @@ export function useViewClientPresenter() {
       values: editValues,
       errors: editErrors,
       submitting: editSubmitting,
+      employeeOptions,
       onClose: closeEdit,
       onChange: setEditField,
       onSubmit: submitEdit,
