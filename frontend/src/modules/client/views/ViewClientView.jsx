@@ -6,6 +6,7 @@ import ClientCard from '@/modules/client/views/components/ClientCard'
 import ClientFormModal from '@/modules/client/views/components/ClientFormModal'
 import AssignDevicesModal from '@/modules/client/views/components/AssignDevicesModal'
 import DeviceDetailsModal from '@/modules/client/views/components/DeviceDetailsModal'
+import AllDevicesModal from '@/modules/client/views/components/AllDevicesModal'
 import { useViewClientPresenter } from '@/modules/client/presenters/useViewClientPresenter'
 
 function ViewClientView() {
@@ -20,10 +21,12 @@ function ViewClientView() {
     onDelete,
     onAssignDevices,
     onViewDevice,
+    onViewAllDevices,
     confirmDialogProps,
     editForm,
     devicesForm,
     deviceDetailsModal,
+    allDevicesModal,
   } = useViewClientPresenter()
 
   return (
@@ -74,6 +77,7 @@ function ViewClientView() {
               onAssignDevices={onAssignDevices}
               onDelete={onDelete}
               onViewDevice={onViewDevice}
+              onViewAllDevices={onViewAllDevices}
             />
           ))
         )}
@@ -82,6 +86,7 @@ function ViewClientView() {
       <ClientFormModal {...editForm} />
       <AssignDevicesModal {...devicesForm} />
       <DeviceDetailsModal {...deviceDetailsModal} />
+      <AllDevicesModal {...allDevicesModal} />
       <ConfirmDialog {...confirmDialogProps} confirmLabel="Delete" />
     </div>
   )

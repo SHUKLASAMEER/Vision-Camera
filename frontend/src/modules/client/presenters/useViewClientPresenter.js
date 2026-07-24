@@ -3,6 +3,7 @@ import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
+import { CONDITION_OPTIONS } from '@/modules/inventory/models/inventory.model'
 import {
   toClientFormValues,
   toClientPayload,
@@ -47,6 +48,15 @@ export function useViewClientPresenter() {
   const [deviceDetailsTitle, setDeviceDetailsTitle] = useState('')
   const [deviceDetailsItems, setDeviceDetailsItems] = useState([])
   const [deviceDetailsLoading, setDeviceDetailsLoading] = useState(false)
+
+  const [allDevicesOpen, setAllDevicesOpen] = useState(false)
+  const [allDevicesClientName, setAllDevicesClientName] = useState('')
+  const [allDevicesItems, setAllDevicesItems] = useState([])
+  const [allDevicesLoading, setAllDevicesLoading] = useState(false)
+  const [allDevicesSearch, setAllDevicesSearch] = useState('')
+  const [allDevicesPartName, setAllDevicesPartName] = useState('')
+  const [allDevicesStatus, setAllDevicesStatus] = useState('')
+  const [expandedDeviceId, setExpandedDeviceId] = useState(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -177,6 +187,51 @@ export function useViewClientPresenter() {
   }
   const closeDeviceDetails = () => setDeviceDetailsOpen(false)
 
+  // "View All Devices" loads every sold-inventory unit tied to this client
+  // (no productName filter) — the same live repository the per-device modal
+  // reads from, so edits/deletes there are reflected the next time this opens.
+  const openAllDevices = async (client) => {
+    setAllDevicesClientName(client.clientName)
+    setAllDevicesOpen(true)
+    setAllDevicesSearch('')
+    setAllDevicesPartName('')
+    setAllDevicesStatus('')
+    setExpandedDeviceId(null)
+    setAllDevicesLoading(true)
+    try {
+      const response = await apiClient.get('/inventory/sold', { clientName: client.clientName })
+      setAllDevicesItems(response.data)
+    } catch (err) {
+      showError(err.message || 'Failed to load assigned devices.')
+      setAllDevicesItems([])
+    } finally {
+      setAllDevicesLoading(false)
+    }
+  }
+  const closeAllDevices = () => setAllDevicesOpen(false)
+  const toggleExpandedDevice = (id) => {
+    setExpandedDeviceId((prev) => (prev === id ? null : id))
+  }
+
+  const allDevicesPartNameOptions = useMemo(
+    () => toSearchableOptions(allDevicesItems, 'productName'),
+    [allDevicesItems],
+  )
+
+  const filteredAllDevices = useMemo(() => {
+    const q = allDevicesSearch.trim().toLowerCase()
+    return allDevicesItems.filter((item) => {
+      const matchesSearch =
+        !q ||
+        [item.terminalId, item.productName, item.partCode].some((field) =>
+          String(field ?? '').toLowerCase().includes(q),
+        )
+      const matchesPartName = !allDevicesPartName || item.productName === allDevicesPartName
+      const matchesStatus = !allDevicesStatus || item.condition === allDevicesStatus
+      return matchesSearch && matchesPartName && matchesStatus
+    })
+  }, [allDevicesItems, allDevicesSearch, allDevicesPartName, allDevicesStatus])
+
   return {
     clients,
     loading,
@@ -188,6 +243,7 @@ export function useViewClientPresenter() {
     onDelete: handleDelete,
     onAssignDevices: openAssignDevices,
     onViewDevice: openDeviceDetails,
+    onViewAllDevices: openAllDevices,
     confirmDialogProps,
     editForm: {
       open: editOpen,
@@ -216,6 +272,24 @@ export function useViewClientPresenter() {
       items: deviceDetailsItems,
       loading: deviceDetailsLoading,
       onClose: closeDeviceDetails,
+    },
+    allDevicesModal: {
+      open: allDevicesOpen,
+      clientName: allDevicesClientName,
+      items: filteredAllDevices,
+      hasAnyDevices: allDevicesItems.length > 0,
+      loading: allDevicesLoading,
+      search: allDevicesSearch,
+      partNameOptions: allDevicesPartNameOptions,
+      partNameFilter: allDevicesPartName,
+      statusOptions: CONDITION_OPTIONS,
+      statusFilter: allDevicesStatus,
+      expandedId: expandedDeviceId,
+      onSearchChange: setAllDevicesSearch,
+      onPartNameFilterChange: setAllDevicesPartName,
+      onStatusFilterChange: setAllDevicesStatus,
+      onToggleExpand: toggleExpandedDevice,
+      onClose: closeAllDevices,
     },
   }
 }

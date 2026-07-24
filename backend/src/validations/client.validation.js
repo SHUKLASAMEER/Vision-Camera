@@ -6,6 +6,13 @@ const createClientValidation = [
   body('phone').notEmpty().withMessage('Phone number is required.'),
   body('location').notEmpty().withMessage('Location is required.'),
   body('companyName').notEmpty().withMessage('Company name is required.'),
+  body('devices').isArray({ min: 1 }).withMessage('At least one device must be assigned.'),
+  body('devices.*.inStockItemId')
+    .notEmpty()
+    .withMessage('Each device row needs a selected inventory item.'),
+  body('devices.*.qty')
+    .isInt({ min: 1 })
+    .withMessage('Each device row needs a quantity of at least 1.'),
 ]
 
 const updateClientValidation = [

@@ -1,7 +1,7 @@
 import Card from '@/shared/components/Card'
 import DropdownMenu from '@/shared/components/DropdownMenu'
 
-function ClientCard({ client, onEdit, onAssignDevices, onDelete, onViewDevice }) {
+function ClientCard({ client, onEdit, onAssignDevices, onDelete, onViewDevice, onViewAllDevices }) {
   return (
     <Card className="px-5 py-4">
       <div className="flex items-start justify-between">
@@ -30,6 +30,7 @@ function ClientCard({ client, onEdit, onAssignDevices, onDelete, onViewDevice })
         <DropdownMenu
           items={[
             { label: 'Edit', onClick: () => onEdit(client) },
+            { label: 'View All Devices', onClick: () => onViewAllDevices(client) },
             { label: 'Assign Devices', onClick: () => onAssignDevices(client) },
             { label: 'Delete', onClick: () => onDelete(client), danger: true },
           ]}

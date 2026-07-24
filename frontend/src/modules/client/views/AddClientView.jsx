@@ -13,10 +13,13 @@ function AddClientView() {
     values,
     errors,
     devices,
+    deviceErrors,
     submitting,
     employeeOptions,
+    getDeviceOptions,
     setField,
     setDeviceField,
+    selectDevice,
     addDeviceRow,
     removeDeviceRow,
     handleSubmit,
@@ -93,33 +96,47 @@ function AddClientView() {
         <div className="mt-6">
           <h2 className="mb-2 text-base font-bold text-gray-900">Device Own</h2>
           <Card className="space-y-3 px-4 py-4">
-            {devices.map((device, index) => (
-              <div key={index} className="flex items-center gap-3">
-                <input
-                  type="text"
-                  placeholder="Device name"
-                  value={device.deviceName}
-                  onChange={(e) => setDeviceField(index, 'deviceName', e.target.value)}
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none"
-                />
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="Qty"
-                  value={device.qty}
-                  onChange={(e) => setDeviceField(index, 'qty', e.target.value)}
-                  className="w-24 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => removeDeviceRow(index)}
-                  className="text-gray-400 hover:text-red-500"
-                  aria-label="Remove device"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            ))}
+            {devices.map((device, index) => {
+              const options = getDeviceOptions(index)
+              return (
+                <div key={index} className="flex items-start gap-3">
+                  <SearchableSelect
+                    className="flex-1"
+                    placeholder={options.length === 0 ? 'No in-stock devices available' : 'Select device'}
+                    emptyMessage="No in-stock devices available"
+                    options={options}
+                    value={device.inStockItemId}
+                    onChange={(value) => selectDevice(index, value)}
+                    error={deviceErrors[index]?.inStockItemId}
+                    disabled={options.length === 0}
+                  />
+                  <div className="w-28">
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="Qty"
+                      value={device.qty}
+                      onChange={(e) => setDeviceField(index, 'qty', e.target.value)}
+                      className={`w-full rounded-lg border px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none ${
+                        deviceErrors[index]?.qty ? 'border-red-400' : 'border-gray-200'
+                      }`}
+                    />
+                    {deviceErrors[index]?.qty && (
+                      <p className="mt-1 text-xs text-red-500">{deviceErrors[index].qty}</p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeDeviceRow(index)}
+                    className="mt-2.5 text-gray-400 hover:text-red-500"
+                    aria-label="Remove device"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              )
+            })}
+            {errors.devices && <p className="text-xs text-red-500">{errors.devices}</p>}
             <button
               type="button"
               onClick={addDeviceRow}
@@ -128,12 +145,6 @@ function AddClientView() {
               + Add another device
             </button>
           </Card>
-        </div>
-
-        <div className="mt-6 flex justify-end">
-          <Button type="submit" loading={submitting}>
-            Assign send
-          </Button>
         </div>
       </form>
     </div>

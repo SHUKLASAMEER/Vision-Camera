@@ -26,3 +26,11 @@ export function toAssignedDevicesPayload(rows) {
     .filter((row) => row.deviceName && row.qty)
     .map((row) => ({ deviceName: row.deviceName, qty: Number(row.qty) }))
 }
+
+// Add Client's device rows reference real in-stock items by id (not typed
+// names) — this is what the backend uses to deduct inventory atomically.
+export function toDeviceSelectionsPayload(rows) {
+  return rows
+    .filter((row) => row.inStockItemId && row.qty)
+    .map((row) => ({ inStockItemId: Number(row.inStockItemId), qty: Number(row.qty) }))
+}
