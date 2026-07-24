@@ -27,7 +27,15 @@ function assertEmailAvailable(email, excludeId) {
   }
 }
 
+function assertEmployeeIdAvailable(employeeId, excludeId) {
+  const existing = employeeRepository.getByEmployeeId(employeeId)
+  if (existing && existing.id !== Number(excludeId)) {
+    throw badRequestError('Employee ID already exists.')
+  }
+}
+
 function addEmployee(payload, actor) {
+  assertEmployeeIdAvailable(payload.employeeId)
   assertEmailAvailable(payload.email)
   const employee = employeeRepository.add(payload)
   notify({
@@ -40,6 +48,7 @@ function addEmployee(payload, actor) {
 }
 
 function updateEmployee(id, payload, actor) {
+  if (payload.employeeId) assertEmployeeIdAvailable(payload.employeeId, id)
   if (payload.email) assertEmailAvailable(payload.email, id)
   const employee = employeeRepository.update(id, payload)
   if (!employee) return null

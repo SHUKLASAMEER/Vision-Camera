@@ -19,11 +19,14 @@ function ClientFormModal({
         <div className="grid grid-cols-2 gap-4">
           <SearchableSelect
             label="Assign"
-            placeholder="Assign Employee"
+            placeholder={
+              (employeeOptions ?? []).length === 0 ? 'No Employees Available' : 'Assign Employee'
+            }
             options={employeeOptions}
             value={values.assignTo}
             onChange={(value) => onChange('assignTo', value)}
             error={errors.assignTo}
+            disabled={(employeeOptions ?? []).length === 0}
           />
           <Field
             label="Client Name"

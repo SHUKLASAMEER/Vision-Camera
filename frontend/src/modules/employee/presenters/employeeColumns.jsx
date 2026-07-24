@@ -2,7 +2,7 @@ import DropdownMenu from '@/shared/components/DropdownMenu'
 
 export function getEmployeeColumns({ onView, onEdit, onDelete }) {
   return [
-    { key: 'employeeCode', label: 'Employee ID' },
+    { key: 'employeeId', label: 'Employee ID' },
     { key: 'fullName', label: 'Full Name' },
     { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone' },

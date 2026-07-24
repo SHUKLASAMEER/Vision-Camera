@@ -1,5 +1,6 @@
 function createEmployee({
   id,
+  employeeId,
   fullName,
   phone,
   email,
@@ -13,7 +14,7 @@ function createEmployee({
   const now = new Date().toISOString()
   return {
     id,
-    employeeCode: `EMP${String(id).padStart(3, '0')}`,
+    employeeId,
     fullName,
     phone,
     email,

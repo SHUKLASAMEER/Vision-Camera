@@ -21,6 +21,15 @@ function getByEmail(email) {
   )
 }
 
+function getByEmployeeId(employeeId) {
+  if (!employeeId) return null
+  return (
+    employees.find(
+      (employee) => employee.employeeId.toLowerCase() === String(employeeId).toLowerCase(),
+    ) || null
+  )
+}
+
 function add(payload) {
   const employee = createEmployee({ id: nextId(), ...payload })
   employees.push(employee)
@@ -50,4 +59,4 @@ function remove(id) {
   return removed
 }
 
-module.exports = { getAll, getById, getByEmail, add, update, remove }
+module.exports = { getAll, getById, getByEmail, getByEmployeeId, add, update, remove }

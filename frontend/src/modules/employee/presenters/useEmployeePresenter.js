@@ -70,12 +70,18 @@ export function useEmployeePresenter() {
   const submitForm = async (event) => {
     event.preventDefault()
     const errors = validateEmployeeForm(formValues)
-    const duplicate = rows.find(
+    const duplicateId = rows.find(
+      (row) =>
+        row.employeeId.toLowerCase() === formValues.employeeId.trim().toLowerCase() &&
+        row.id !== editingId,
+    )
+    if (duplicateId) errors.employeeId = 'Employee ID already exists.'
+    const duplicateEmail = rows.find(
       (row) =>
         row.email.toLowerCase() === formValues.email.trim().toLowerCase() &&
         row.id !== editingId,
     )
-    if (duplicate) errors.email = 'An employee with this email already exists.'
+    if (duplicateEmail) errors.email = 'An employee with this email already exists.'
     setFormErrors(errors)
     if (Object.keys(errors).length > 0) return
 
@@ -101,7 +107,7 @@ export function useEmployeePresenter() {
   const handleDelete = async (item) => {
     const ok = await confirm({
       title: 'Delete employee?',
-      message: `This will permanently remove ${item.fullName} (${item.employeeCode}).`,
+      message: `This will permanently remove ${item.fullName} (${item.employeeId}).`,
     })
     if (!ok) return
 
@@ -123,7 +129,7 @@ export function useEmployeePresenter() {
     onClose: closeView,
     fields: viewingItem
       ? [
-          { label: 'Employee ID', value: viewingItem.employeeCode },
+          { label: 'Employee ID', value: viewingItem.employeeId },
           { label: 'Full Name', value: viewingItem.fullName },
           { label: 'Phone', value: viewingItem.phone },
           { label: 'Email', value: viewingItem.email },

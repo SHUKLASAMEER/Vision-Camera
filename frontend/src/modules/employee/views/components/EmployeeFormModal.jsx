@@ -18,6 +18,14 @@ function EmployeeFormModal({
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div className="grid grid-cols-2 gap-4">
           <Field
+            label="Employee ID"
+            placeholder="e.g. EMP001"
+            className="col-span-2"
+            value={values.employeeId}
+            onChange={(e) => onChange('employeeId', e.target.value)}
+            error={errors.employeeId}
+          />
+          <Field
             label="Full Name"
             className="col-span-2"
             value={values.fullName}

@@ -39,11 +39,12 @@ function AddClientView() {
         <div className="mt-6 grid grid-cols-2 gap-6">
           <SearchableSelect
             label="Assign"
-            placeholder="Assign Employee"
+            placeholder={employeeOptions.length === 0 ? 'No Employees Available' : 'Assign Employee'}
             options={employeeOptions}
             value={values.assignTo}
             onChange={(value) => setField('assignTo', value)}
             error={errors.assignTo}
+            disabled={employeeOptions.length === 0}
           />
           <Field
             label="Client Name"

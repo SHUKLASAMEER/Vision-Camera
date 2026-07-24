@@ -43,6 +43,11 @@ export function useViewClientPresenter() {
   const [devicesSubmitting, setDevicesSubmitting] = useState(false)
   const [assigningClient, setAssigningClient] = useState(null)
 
+  const [deviceDetailsOpen, setDeviceDetailsOpen] = useState(false)
+  const [deviceDetailsTitle, setDeviceDetailsTitle] = useState('')
+  const [deviceDetailsItems, setDeviceDetailsItems] = useState([])
+  const [deviceDetailsLoading, setDeviceDetailsLoading] = useState(false)
+
   const load = useCallback(async () => {
     setLoading(true)
     try {
@@ -149,6 +154,29 @@ export function useViewClientPresenter() {
     }
   }
 
+  // Devices are "installed" once sold to a client, so their live details
+  // come from the Sold Inventory repository (via its existing service/API) —
+  // matched by client name + device/part name, the same reference-by-name
+  // pattern already used for Employee↔Client assignment.
+  const openDeviceDetails = async (client, device) => {
+    setDeviceDetailsTitle(`${device.deviceName} (${device.qty})`)
+    setDeviceDetailsOpen(true)
+    setDeviceDetailsLoading(true)
+    try {
+      const response = await apiClient.get('/inventory/sold', {
+        clientName: client.clientName,
+        productName: device.deviceName,
+      })
+      setDeviceDetailsItems(response.data)
+    } catch (err) {
+      showError(err.message || 'Failed to load device details.')
+      setDeviceDetailsItems([])
+    } finally {
+      setDeviceDetailsLoading(false)
+    }
+  }
+  const closeDeviceDetails = () => setDeviceDetailsOpen(false)
+
   return {
     clients,
     loading,
@@ -159,6 +187,7 @@ export function useViewClientPresenter() {
     onEdit: openEdit,
     onDelete: handleDelete,
     onAssignDevices: openAssignDevices,
+    onViewDevice: openDeviceDetails,
     confirmDialogProps,
     editForm: {
       open: editOpen,
@@ -180,6 +209,13 @@ export function useViewClientPresenter() {
       onAddRow: addDeviceRow,
       onRemoveRow: removeDeviceRow,
       onSubmit: submitAssignDevices,
+    },
+    deviceDetailsModal: {
+      open: deviceDetailsOpen,
+      title: deviceDetailsTitle,
+      items: deviceDetailsItems,
+      loading: deviceDetailsLoading,
+      onClose: closeDeviceDetails,
     },
   }
 }

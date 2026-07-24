@@ -5,6 +5,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function toEmployeeFormValues(employee) {
   return {
+    employeeId: employee?.employeeId ?? '',
     fullName: employee?.fullName ?? '',
     phone: employee?.phone ?? '',
     email: employee?.email ?? '',
@@ -21,6 +22,9 @@ export function toEmployeePayload(values) {
 
 export function validateEmployeeForm(values) {
   const errors = {}
+  if (!values.employeeId || !values.employeeId.trim()) {
+    errors.employeeId = 'Employee ID is required.'
+  }
   if (!values.fullName || values.fullName.trim().length < 3) {
     errors.fullName = 'Full name must be at least 3 characters.'
   }

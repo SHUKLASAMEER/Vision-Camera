@@ -1,11 +1,27 @@
+import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import Card from '@/shared/components/Card'
 
 function Modal({ open, title, onClose, children, maxWidthClassName = 'max-w-lg' }) {
+  useEffect(() => {
+    if (!open) return
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open, onClose])
+
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 py-8">
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 py-8"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
       <Card
         className={`w-full ${maxWidthClassName} max-h-full overflow-y-auto bg-white px-6 py-5`}
       >

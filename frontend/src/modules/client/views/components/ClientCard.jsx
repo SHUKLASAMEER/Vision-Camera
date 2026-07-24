@@ -1,7 +1,7 @@
 import Card from '@/shared/components/Card'
 import DropdownMenu from '@/shared/components/DropdownMenu'
 
-function ClientCard({ client, onEdit, onAssignDevices, onDelete }) {
+function ClientCard({ client, onEdit, onAssignDevices, onDelete, onViewDevice }) {
   return (
     <Card className="px-5 py-4">
       <div className="flex items-start justify-between">
@@ -38,7 +38,24 @@ function ClientCard({ client, onEdit, onAssignDevices, onDelete }) {
 
       <div className="mt-3 border-t border-gray-100 pt-3 text-sm">
         <span className="text-gray-500">Device Installed </span>
-        <span className="font-medium text-gray-900">{client.devicesInstalled}</span>
+        {!client.assignedDevices?.length ? (
+          <span className="font-medium text-gray-900">No devices assigned yet.</span>
+        ) : (
+          client.assignedDevices.map((device, index) => (
+            <span key={`${device.deviceName}-${index}`}>
+              <button
+                type="button"
+                onClick={() => onViewDevice(client, device)}
+                className="font-medium text-orange-600 hover:underline"
+              >
+                {device.deviceName} ({device.qty})
+              </button>
+              {index < client.assignedDevices.length - 1 && (
+                <span className="text-gray-400">, </span>
+              )}
+            </span>
+          ))
+        )}
       </div>
     </Card>
   )

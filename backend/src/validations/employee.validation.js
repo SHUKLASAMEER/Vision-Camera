@@ -3,6 +3,7 @@ const { body } = require('express-validator')
 const PHONE_REGEX = /^[0-9+\-\s()]{7,20}$/
 
 const createEmployeeValidation = [
+  body('employeeId').trim().notEmpty().withMessage('Employee ID is required.'),
   body('fullName')
     .trim()
     .notEmpty()
@@ -25,6 +26,7 @@ const createEmployeeValidation = [
 ]
 
 const updateEmployeeValidation = [
+  body('employeeId').optional().trim().notEmpty().withMessage('Employee ID cannot be empty.'),
   body('fullName')
     .optional()
     .trim()
