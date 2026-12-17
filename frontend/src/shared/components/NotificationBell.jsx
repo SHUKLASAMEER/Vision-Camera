@@ -1,108 +1,231 @@
-import { useEffect, useRef, useState } from 'react'
-import { Bell } from 'lucide-react'
+import { useState } from 'react'
+import {
+  Badge,
+  Box,
+  Button,
+  CircularProgress,
+  Divider,
+  IconButton,
+  List,
+  ListItemButton,
+  Popover,
+  Tooltip,
+  Typography,
+} from '@mui/material'
+import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded'
+import NotificationsOffOutlinedIcon from '@mui/icons-material/NotificationsOffOutlined'
+import DoneAllRoundedIcon from '@mui/icons-material/DoneAllRounded'
+import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined'
 import { useNotificationsPresenter } from '@/shared/presenters/useNotificationsPresenter'
+import { DASHBOARD_COLORS } from '@/shared/theme/dashboardTheme'
 
 function NotificationBell() {
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead, clearAll } =
     useNotificationsPresenter()
-  const [open, setOpen] = useState(false)
-  const containerRef = useRef(null)
-
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
-        setOpen(false)
-      }
-    }
-    function handleEscape(event) {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    document.addEventListener('keydown', handleEscape)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('keydown', handleEscape)
-    }
-  }, [])
+  const [anchorEl, setAnchorEl] = useState(null)
+  const open = Boolean(anchorEl)
 
   return (
-    <div className="relative" ref={containerRef}>
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        className="relative text-gray-500 hover:text-gray-700"
-        aria-label="Notifications"
+    <>
+      <Tooltip title="Notifications">
+        <IconButton
+          onClick={(event) => setAnchorEl(event.currentTarget)}
+          aria-label="Notifications"
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: '11px',
+            border: `1px solid ${DASHBOARD_COLORS.border}`,
+            backgroundColor: DASHBOARD_COLORS.surface,
+            color: DASHBOARD_COLORS.slateText,
+            '&:hover': {
+              backgroundColor: DASHBOARD_COLORS.canvas,
+              color: DASHBOARD_COLORS.charcoal,
+            },
+          }}
+        >
+          <Badge
+            badgeContent={unreadCount}
+            color="primary"
+            max={99}
+            sx={{
+              '& .MuiBadge-badge': {
+                fontSize: '0.65rem',
+                fontWeight: 700,
+                minWidth: 17,
+                height: 17,
+              },
+            }}
+          >
+            <NotificationsNoneRoundedIcon sx={{ fontSize: 21 }} />
+          </Badge>
+        </IconButton>
+      </Tooltip>
+
+      <Popover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        slotProps={{
+          paper: {
+            sx: {
+              mt: 1.25,
+              width: 360,
+              maxWidth: 'calc(100vw - 24px)',
+              borderRadius: '14px',
+              border: `1px solid ${DASHBOARD_COLORS.border}`,
+              boxShadow: '0 20px 40px -15px rgba(15, 23, 42, 0.16)',
+            },
+          },
+        }}
       >
-        <Bell size={22} />
-        {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-red-500" />
-        )}
-      </button>
-
-      {open && (
-        <div className="absolute right-0 z-40 mt-2 w-80 rounded-xl border border-gray-200 bg-white shadow-lg">
-          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-            <h3 className="text-sm font-bold text-gray-900">Notifications</h3>
-            {notifications.length > 0 && (
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={markAllAsRead}
-                  className="text-xs font-medium text-orange-500 hover:text-orange-600"
-                >
-                  Mark all as read
-                </button>
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className="text-xs font-medium text-gray-400 hover:text-red-500"
-                >
-                  Clear all
-                </button>
-              </div>
+        <Box
+          sx={{
+            px: 2,
+            py: 1.5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography sx={{ fontSize: '0.9rem', fontWeight: 700, color: DASHBOARD_COLORS.charcoal }}>
+              Notifications
+            </Typography>
+            {unreadCount > 0 && (
+              <Box
+                component="span"
+                sx={{
+                  px: 0.85,
+                  py: 0.15,
+                  borderRadius: '999px',
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  backgroundColor: DASHBOARD_COLORS.softOrange,
+                  color: DASHBOARD_COLORS.primaryOrange,
+                }}
+              >
+                {unreadCount} new
+              </Box>
             )}
-          </div>
+          </Box>
 
-          <div className="max-h-80 overflow-y-auto">
-            {loading ? (
-              <p className="px-4 py-6 text-center text-sm text-gray-400">Loading…</p>
-            ) : notifications.length === 0 ? (
-              <div className="px-4 py-8 text-center">
-                <p className="text-2xl">🔔</p>
-                <p className="mt-2 text-sm font-semibold text-gray-700">No Notifications</p>
-                <p className="mt-1 text-xs text-gray-400">There are no notifications yet.</p>
-              </div>
-            ) : (
-              notifications.map((notification) => (
-                <button
+          {notifications.length > 0 && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <Button
+                size="small"
+                startIcon={<DoneAllRoundedIcon sx={{ fontSize: 14 }} />}
+                onClick={markAllAsRead}
+                sx={{ fontSize: '0.72rem', px: 1, minWidth: 'auto' }}
+              >
+                Read all
+              </Button>
+              <Button
+                size="small"
+                color="inherit"
+                startIcon={<DeleteSweepOutlinedIcon sx={{ fontSize: 14 }} />}
+                onClick={clearAll}
+                sx={{
+                  fontSize: '0.72rem',
+                  px: 1,
+                  minWidth: 'auto',
+                  color: DASHBOARD_COLORS.mutedText,
+                  '&:hover': { color: DASHBOARD_COLORS.danger },
+                }}
+              >
+                Clear
+              </Button>
+            </Box>
+          )}
+        </Box>
+
+        <Divider />
+
+        <Box sx={{ maxHeight: 340, overflowY: 'auto' }}>
+          {loading ? (
+            <Box sx={{ py: 5, display: 'flex', justifyContent: 'center' }}>
+              <CircularProgress size={22} />
+            </Box>
+          ) : notifications.length === 0 ? (
+            <Box sx={{ py: 5, px: 3, textAlign: 'center' }}>
+              <NotificationsOffOutlinedIcon sx={{ fontSize: 30, color: '#CBD5E1' }} />
+              <Typography sx={{ mt: 1, fontSize: '0.875rem', fontWeight: 600, color: DASHBOARD_COLORS.slateText }}>
+                All caught up
+              </Typography>
+              <Typography sx={{ mt: 0.35, fontSize: '0.775rem', color: DASHBOARD_COLORS.mutedText }}>
+                There are no notifications right now.
+              </Typography>
+            </Box>
+          ) : (
+            <List disablePadding>
+              {notifications.map((notification) => (
+                <ListItemButton
                   key={notification.id}
-                  type="button"
                   onClick={() => !notification.read && markAsRead(notification.id)}
-                  className={`flex w-full items-start gap-2 border-b border-gray-50 px-4 py-3 text-left last:border-0 hover:bg-gray-50 ${
-                    notification.read ? '' : 'bg-orange-50/40'
-                  }`}
+                  sx={{
+                    alignItems: 'flex-start',
+                    gap: 1.25,
+                    px: 2,
+                    py: 1.35,
+                    borderBottom: `1px solid ${DASHBOARD_COLORS.border}`,
+                    backgroundColor: notification.read
+                      ? 'transparent'
+                      : 'rgba(249, 115, 22, 0.05)',
+                    '&:last-of-type': { borderBottom: 'none' },
+                  }}
                 >
-                  <span
-                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                      notification.read ? 'bg-transparent' : 'bg-orange-500'
-                    }`}
+                  <Box
+                    sx={{
+                      mt: 0.75,
+                      width: 8,
+                      height: 8,
+                      borderRadius: '50%',
+                      flexShrink: 0,
+                      backgroundColor: notification.read
+                        ? 'transparent'
+                        : DASHBOARD_COLORS.primaryOrange,
+                    }}
                   />
-                  <span className="flex-1">
-                    <span className="block text-sm font-semibold text-gray-900">
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography
+                      sx={{
+                        fontSize: '0.84rem',
+                        fontWeight: 600,
+                        color: DASHBOARD_COLORS.charcoal,
+                        lineHeight: 1.3,
+                      }}
+                    >
                       {notification.title}
-                    </span>
-                    <span className="block text-xs text-gray-600">{notification.message}</span>
-                    <span className="mt-0.5 block text-xs text-gray-400">
+                    </Typography>
+                    <Typography
+                      sx={{
+                        mt: 0.25,
+                        fontSize: '0.775rem',
+                        color: DASHBOARD_COLORS.slateText,
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      {notification.message}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        mt: 0.45,
+                        fontSize: '0.7rem',
+                        color: DASHBOARD_COLORS.mutedText,
+                      }}
+                    >
                       {notification.time}
-                    </span>
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+                    </Typography>
+                  </Box>
+                </ListItemButton>
+              ))}
+            </List>
+          )}
+        </Box>
+      </Popover>
+    </>
   )
 }
 

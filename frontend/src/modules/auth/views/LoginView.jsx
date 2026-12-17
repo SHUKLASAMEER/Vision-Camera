@@ -1,58 +1,71 @@
-import AuthLayout from '@/shared/layouts/AuthLayout'
-import Field from '@/shared/components/Field'
-import PasswordField from '@/shared/components/auth/PasswordField'
-import Button from '@/shared/components/Button'
+import { Box, ThemeProvider } from '@mui/material'
 import { useLoginPresenter } from '@/modules/auth/presenters/useLoginPresenter'
+import { loginTheme, AUTH_COLORS } from './components/loginTheme'
+import VisionCameraIllustration from './components/VisionCameraIllustration'
+import LoginFormPanel from './components/LoginFormPanel'
 
 function LoginView() {
   const {
     email,
     password,
+    rememberMe,
     errors,
     formError,
     submitting,
     setEmail,
     setPassword,
+    setRememberMe,
     handleSubmit,
   } = useLoginPresenter()
 
   return (
-    <AuthLayout>
-      <h1 className="text-xl font-bold text-gray-900">Welcome back</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Sign in to manage your stock, inventory, and clients.
-      </p>
+    <ThemeProvider theme={loginTheme}>
+      <Box
+        component="main"
+        sx={{
+          minHeight: '100vh',
+          width: '100%',
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          backgroundColor: AUTH_COLORS.white,
+        }}
+      >
+        {/* Left Section: 55% width */}
+        <Box
+          component="section"
+          aria-label="Vision Camera AI Showcase"
+          sx={{
+            width: { xs: '100%', md: '55%' },
+            flexShrink: 0,
+          }}
+        >
+          <VisionCameraIllustration />
+        </Box>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-        <Field
-          label="Email"
-          type="email"
-          placeholder="admin@visioncamera.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          error={errors.email}
-          disabled={submitting}
-        />
-
-        <PasswordField
-          label="Password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          error={errors.password}
-          disabled={submitting}
-        />
-
-        {formError && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
-            {formError}
-          </p>
-        )}
-
-        <Button type="submit" className="w-full justify-center" loading={submitting}>
-          Login
-        </Button>
-      </form>
-    </AuthLayout>
+        {/* Right Section: 45% width */}
+        <Box
+          component="section"
+          aria-label="Sign In Form"
+          sx={{
+            width: { xs: '100%', md: '45%' },
+            flexShrink: 0,
+          }}
+        >
+          <LoginFormPanel
+            email={email}
+            password={password}
+            rememberMe={rememberMe}
+            errors={errors}
+            formError={formError}
+            submitting={submitting}
+            onEmailChange={setEmail}
+            onPasswordChange={setPassword}
+            onRememberMeChange={setRememberMe}
+            onSubmit={handleSubmit}
+          />
+        </Box>
+      </Box>
+    </ThemeProvider>
   )
 }
 
