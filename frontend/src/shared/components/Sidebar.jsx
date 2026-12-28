@@ -91,7 +91,7 @@ function SidebarContent({ navItems, mobile, onClose }) {
             color: DASHBOARD_COLORS.paheejBlue,
           }}
         >
-          Mold Protector Console
+          Mould Protector Console
         </Typography>
       </Box>
 

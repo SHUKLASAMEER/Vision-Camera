@@ -339,7 +339,7 @@ function LoginFormPanel({
         </DialogTitle>
         <DialogContent>
           <Typography sx={{ fontSize: '0.9rem', color: AUTH_COLORS.secondaryText, lineHeight: 1.6 }}>
-            Account credentials are managed by your Vision Camera workspace administrator.
+            Account credentials are managed by your Mould Protector workspace administrator.
             Please contact your system admin to issue a password reset for your account.
           </Typography>
         </DialogContent>

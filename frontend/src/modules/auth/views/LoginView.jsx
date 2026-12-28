@@ -33,7 +33,7 @@ function LoginView() {
         {/* Left Section: 55% width */}
         <Box
           component="section"
-          aria-label="Vision Camera AI Showcase"
+          aria-label="Mould Protector AI Showcase"
           sx={{
             width: { xs: '100%', md: '55%' },
             flexShrink: 0,

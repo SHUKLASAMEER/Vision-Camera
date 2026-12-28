@@ -46,7 +46,7 @@ function VisionCameraIllustration() {
         }}
       />
 
-      {/* Main Center Lockup: Lens Reticle | Vision Camera / Powered by Paheej */}
+      {/* Main Center Lockup: Lens Reticle | Mould Protector / Powered by Paheej */}
       <Box
         sx={{
           position: 'relative',
@@ -80,7 +80,7 @@ function VisionCameraIllustration() {
               height="100%"
               fill="none"
               role="img"
-              aria-label="Vision Camera optical lens reticle"
+              aria-label="Mould Protector optical lens reticle"
               style={{ overflow: 'visible' }}
             >
               <defs>
@@ -293,7 +293,7 @@ function VisionCameraIllustration() {
           }}
         />
 
-        {/* Brand Title Lockup: Vision Camera / Powered by Paheej */}
+        {/* Brand Title Lockup: Mould Protector / Powered by Paheej */}
         <motion.div
           initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: 1, x: 0 }}
@@ -311,7 +311,7 @@ function VisionCameraIllustration() {
                 whiteSpace: { sm: 'nowrap' },
               }}
             >
-              Vision Camera
+              Mould Protector
             </Typography>
 
             <Box

@@ -125,7 +125,7 @@ function DashboardView() {
             )}
           </Box>
           <Typography sx={{ mt: 0.4, fontSize: '0.875rem', color: DASHBOARD_COLORS.mutedText }}>
-            {greeting.date} · Paheej Mold Protector Operations Overview
+            {greeting.date} · Paheej Mould Protector Operations Overview
           </Typography>
         </Box>
 
@@ -403,7 +403,7 @@ function DashboardView() {
                     Client Deployments
                   </Typography>
                   <Typography sx={{ fontSize: '0.8rem', color: DASHBOARD_COLORS.mutedText }}>
-                    Assigned mold protector kits & unit health
+                    Assigned mould protector kits & unit health
                   </Typography>
                 </Box>
                 <Button
