@@ -51,7 +51,7 @@ function LoginFormPanel({
         alignItems: 'center',
         justifyContent: 'center',
         px: { xs: 3, sm: 6, lg: 7 },
-        py: { xs: 5, md: 6 },
+        py: { xs: 3.5, md: 6 },
       }}
     >
       <motion.div

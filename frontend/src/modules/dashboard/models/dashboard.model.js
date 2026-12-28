@@ -1,6 +1,5 @@
+import { isLowStock } from '@/shared/models/stockLevel.model'
 import { formatRelativeTime } from '@/shared/utils/dateTime'
-
-const LOW_STOCK_QTY_THRESHOLD = 3
 
 export function toStatViewModel(stat) {
   return {
@@ -41,13 +40,12 @@ export function toActivityViewModel(activity) {
 export function buildInventoryInsights(inStockRows = []) {
   const normalized = inStockRows.map((item) => {
     const qty = Number(item.qty || 0)
-    const isLow = item.status === 'Low Stock' || qty <= LOW_STOCK_QTY_THRESHOLD
     return {
       id: item.id,
       partName: item.partName ?? 'Unnamed Part',
       partCode: item.partCode ?? '',
       qty,
-      isLow,
+      isLow: isLowStock(item),
     }
   })
 

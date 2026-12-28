@@ -30,7 +30,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[1400] flex flex-col gap-2">
+      <div className="fixed inset-x-4 bottom-4 z-[1400] flex flex-col gap-2 sm:left-auto sm:max-w-md">
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -49,7 +49,7 @@ export function ToastProvider({ children }) {
             ) : (
               <XCircle size={18} />
             )}
-            <span>{toast.message}</span>
+            <span className="min-w-0 flex-1 break-words">{toast.message}</span>
             <button
               type="button"
               onClick={() => remove(toast.id)}

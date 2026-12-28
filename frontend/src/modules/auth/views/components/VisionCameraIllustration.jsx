@@ -15,15 +15,15 @@ function VisionCameraIllustration() {
         position: 'relative',
         width: '100%',
         height: '100%',
-        minHeight: { xs: 400, md: '100vh' },
+        minHeight: { xs: 0, md: '100vh' },
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
         px: { xs: 3, sm: 5, lg: 6 },
-        pt: { xs: 5, md: 4 },
-        pb: { xs: 14, md: 18 },
+        pt: { xs: 3, md: 4 },
+        pb: { xs: 4, md: 18 },
         background: `linear-gradient(170deg, #FFFDF9 0%, ${AUTH_COLORS.softBackground} 58%, #FFEDD5 100%)`,
         borderRight: { md: '1px solid rgba(249, 115, 22, 0.12)' },
         borderBottom: { xs: '1px solid rgba(249, 115, 22, 0.12)', md: 'none' },
@@ -54,10 +54,10 @@ function VisionCameraIllustration() {
           width: '100%',
           maxWidth: 650,
           display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
+          flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: { xs: 3, sm: 3.5, lg: 4.5 },
+          gap: { xs: 2, sm: 3.5, lg: 4.5 },
         }}
       >
         {/* Precision Optical Lens & Calibration Reticle */}
@@ -70,8 +70,8 @@ function VisionCameraIllustration() {
           <Box
             sx={{
               position: 'relative',
-              width: { xs: 210, sm: 235, lg: 265 },
-              height: { xs: 210, sm: 235, lg: 265 },
+              width: { xs: 104, sm: 235, lg: 265 },
+              height: { xs: 104, sm: 235, lg: 265 },
             }}
           >
             <svg
@@ -299,11 +299,11 @@ function VisionCameraIllustration() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Box sx={{ textAlign: { xs: 'center', sm: 'left' } }}>
+          <Box sx={{ textAlign: 'left' }}>
             <Typography
               component="h2"
               sx={{
-                fontSize: { xs: '1.85rem', sm: '2.15rem', lg: '2.55rem' },
+                fontSize: { xs: '1.5rem', sm: '2.15rem', lg: '2.55rem' },
                 fontWeight: 700,
                 letterSpacing: '-0.03em',
                 color: AUTH_COLORS.charcoal,
@@ -319,7 +319,7 @@ function VisionCameraIllustration() {
                 mt: 1.35,
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: { xs: 'center', sm: 'flex-start' },
+                justifyContent: 'flex-start',
                 gap: 1.5,
               }}
             >
@@ -361,7 +361,7 @@ function VisionCameraIllustration() {
           left: 0,
           right: 0,
           bottom: 0,
-          height: { xs: 110, md: 155 },
+          height: { xs: 56, md: 155 },
           pointerEvents: 'none',
           overflow: 'hidden',
         }}

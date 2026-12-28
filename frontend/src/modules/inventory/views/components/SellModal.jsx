@@ -11,7 +11,7 @@ function SellModal({ open, item, values, errors, submitting, onChange, onSubmit,
           Available quantity: <span className="font-medium text-gray-900">{item?.qty ?? 0}</span>
         </p>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Client Name"
             value={values.clientName}
@@ -64,7 +64,7 @@ function SellModal({ open, item, values, errors, submitting, onChange, onSubmit,
           />
         </div>
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 max-sm:*:flex-1">
           <Button variant="outline" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>

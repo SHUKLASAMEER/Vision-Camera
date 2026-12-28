@@ -1,4 +1,6 @@
 import { Plus, QrCode, ScanLine } from 'lucide-react'
+import FilterPanel from '@/shared/components/FilterPanel'
+import StateMessage from '@/shared/components/StateMessage'
 import PageHeader from '@/shared/components/PageHeader'
 import Button from '@/shared/components/Button'
 import Field from '@/shared/components/Field'
@@ -17,6 +19,8 @@ import { useInStockPresenter } from '@/modules/inventory/presenters/useInStockPr
 function InStockView() {
   const {
     rows,
+    stats,
+    onView,
     columns,
     loading,
     filters,
@@ -43,26 +47,29 @@ function InStockView() {
       <PageHeader
         title="Instock"
         subtitle="Smart stock management to optimize inventory and cut costs."
+        stats={stats}
         action={
-          <div className="flex flex-wrap justify-end gap-3">
-            <Button variant="outline" onClick={onCreateLabels}>
+          <>
+            <Button variant="header" onClick={onCreateLabels}>
               <QrCode size={16} />
-              Create QR Labels
+              <span>
+                <span className="max-sm:sr-only">Create </span>QR Labels
+              </span>
             </Button>
-            <Button variant="outline" onClick={onScanQr}>
+            <Button variant="header" onClick={onScanQr}>
               <ScanLine size={16} />
               Scan QR
             </Button>
             <ImportExportButtons {...fileActions} />
-            <Button onClick={onAddNew}>
+            <Button className="max-sm:w-full" onClick={onAddNew}>
               <Plus size={16} />
               Add New
             </Button>
-          </div>
+          </>
         }
       />
 
-      <div className="mt-6 grid grid-cols-4 gap-4">
+      <FilterPanel values={Object.values(filters)} className="lg:grid-cols-4">
         <SearchableSelect
           label="Part Name"
           placeholder="Part Name"
@@ -89,16 +96,15 @@ function InStockView() {
           value={filters.purchaseDate}
           onChange={(e) => onFilterChange('purchaseDate', e.target.value)}
         />
-      </div>
+      </FilterPanel>
 
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-5">
         {loading ? (
-          <div className="rounded-xl border border-gray-200 py-16 text-center text-sm text-gray-400">
-            Loading in-stock inventory…
-          </div>
+          <StateMessage loading title="Loading in-stock inventory…" />
         ) : (
           <Table
             columns={columns}
+            onView={onView}
             data={rows}
             sortBy={sort.sortBy}
             sortDir={sort.sortDir}

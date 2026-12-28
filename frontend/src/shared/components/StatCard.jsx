@@ -12,12 +12,12 @@ function StatCard({
   onClick,
 }) {
   const content = (
-    <CardContent sx={{ p: 2.75, '&:last-child': { pb: 2.75 } }}>
+    <CardContent sx={{ p: { xs: 1.75, sm: 2.75 }, '&:last-child': { pb: { xs: 1.75, sm: 2.75 } } }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1.5 }}>
         <Box>
           <Typography
             sx={{
-              fontSize: '0.73rem',
+              fontSize: { xs: '0.66rem', sm: '0.73rem' },
               fontWeight: 700,
               letterSpacing: '0.06em',
               textTransform: 'uppercase',
@@ -29,7 +29,7 @@ function StatCard({
           <Typography
             sx={{
               mt: 1,
-              fontSize: '2rem',
+              fontSize: { xs: '1.6rem', sm: '2rem' },
               fontWeight: 700,
               letterSpacing: '-0.03em',
               color: DASHBOARD_COLORS.charcoal,
@@ -43,8 +43,8 @@ function StatCard({
         {icon && (
           <Box
             sx={{
-              width: 44,
-              height: 44,
+              width: { xs: 36, sm: 44 },
+              height: { xs: 36, sm: 44 },
               borderRadius: '12px',
               backgroundColor: accentBg,
               color: accentColor,

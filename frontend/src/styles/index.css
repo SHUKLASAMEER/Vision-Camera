@@ -1,5 +1,17 @@
 @import 'tailwindcss';
 
+@theme {
+  /* Paheej blue, from the logo */
+  --color-brand-50: #eef6fa;
+  --color-brand-100: #d9eaf2;
+  --color-brand-200: #b3d3e2;
+  --color-brand-600: #1c5e7e;
+  --color-brand-700: #174f6b;
+  --color-brand-800: #103d54;
+  --color-brand-900: #0b2d3f;
+  --shadow-panel: 0 1px 2px rgb(11 45 63 / 0.05), 0 10px 24px -18px rgb(11 45 63 / 0.35);
+}
+
 html,
 body,
 #root {
@@ -8,4 +20,20 @@ body,
 
 body {
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* In the base layer, so fields can swap it for their own focus ring. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #f97316;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

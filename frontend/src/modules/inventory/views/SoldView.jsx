@@ -1,4 +1,6 @@
 import { Plus } from 'lucide-react'
+import FilterPanel from '@/shared/components/FilterPanel'
+import StateMessage from '@/shared/components/StateMessage'
 import PageHeader from '@/shared/components/PageHeader'
 import Button from '@/shared/components/Button'
 import Field from '@/shared/components/Field'
@@ -15,6 +17,8 @@ import { useSoldPresenter } from '@/modules/inventory/presenters/useSoldPresente
 function SoldView() {
   const {
     rows,
+    stats,
+    onView,
     columns,
     loading,
     filters,
@@ -39,18 +43,19 @@ function SoldView() {
       <PageHeader
         title="Sold"
         subtitle="Optimize inventory levels to reduce costs and improve service."
+        stats={stats}
         action={
-          <div className="flex flex-wrap justify-end gap-3">
+          <>
             <ImportExportButtons {...fileActions} />
-            <Button onClick={onAddNew}>
+            <Button className="max-sm:w-full" onClick={onAddNew}>
               <Plus size={16} />
               Add New
             </Button>
-          </div>
+          </>
         }
       />
 
-      <div className="mt-6 grid grid-cols-4 gap-4">
+      <FilterPanel values={Object.values(filters)} className="lg:grid-cols-4">
         <SearchableSelect
           label="Part Name"
           placeholder="Part Name"
@@ -79,16 +84,15 @@ function SoldView() {
           value={filters.condition}
           onChange={(e) => onFilterChange('condition', e.target.value)}
         />
-      </div>
+      </FilterPanel>
 
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-5">
         {loading ? (
-          <div className="rounded-xl border border-gray-200 py-16 text-center text-sm text-gray-400">
-            Loading sold inventory…
-          </div>
+          <StateMessage loading title="Loading sold inventory…" />
         ) : (
           <Table
             columns={columns}
+            onView={onView}
             data={rows}
             sortBy={sort.sortBy}
             sortDir={sort.sortDir}

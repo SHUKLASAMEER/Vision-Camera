@@ -6,13 +6,13 @@ function ImportExportButtons({ exporting, onImport, onExport }) {
   return (
     <>
       {onImport && (
-        <Button variant="outline" onClick={onImport}>
+        <Button variant="header" onClick={onImport}>
           <FileUp size={16} />
           Import
         </Button>
       )}
       {onExport && (
-        <Button variant="outline" onClick={onExport} loading={exporting}>
+        <Button variant="header" onClick={onExport} loading={exporting}>
           {!exporting && <FileDown size={16} />}
           Export
         </Button>

@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react'
+import StateMessage from '@/shared/components/StateMessage'
 import PageHeader from '@/shared/components/PageHeader'
 import Button from '@/shared/components/Button'
 import Field from '@/shared/components/Field'
@@ -11,6 +12,8 @@ import { useEmployeePresenter } from '@/modules/employee/presenters/useEmployeeP
 function EmployeeView() {
   const {
     rows,
+    stats,
+    onView,
     columns,
     loading,
     filters,
@@ -26,38 +29,36 @@ function EmployeeView() {
       <PageHeader
         title="Employee Management"
         subtitle="Add, update, and manage employee records across the organization."
+        stats={stats}
         action={
-          <Button onClick={onAddNew}>
+          <Button className="max-sm:w-full" onClick={onAddNew}>
             <Plus size={16} />
             Add Employee
           </Button>
         }
       />
 
-      <div className="mt-6 grid grid-cols-3 gap-4">
+      <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4 shadow-panel sm:mt-5 sm:p-5">
         <Field
           label="Search"
+          type="search"
           placeholder="Search by name, email, or phone..."
-          className="col-span-2"
+          className="sm:max-w-xl"
           value={filters.q}
           onChange={(e) => onFilterChange('q', e.target.value)}
         />
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-5">
         {loading ? (
-          <div className="rounded-xl border border-gray-200 py-16 text-center text-sm text-gray-400">
-            Loading employees…
-          </div>
+          <StateMessage loading title="Loading employees…" />
         ) : rows.length === 0 && !filters.q ? (
-          <div className="rounded-xl border border-gray-200 py-16 text-center">
-            <p className="text-sm font-medium text-gray-500">No Employees Found</p>
-            <p className="mt-1 text-sm text-gray-400">
-              Click "Add Employee" to create your first employee.
-            </p>
-          </div>
+          <StateMessage
+            title="No employees yet"
+            hint='Use "Add Employee" to create your first employee.'
+          />
         ) : (
-          <Table columns={columns} data={rows} />
+          <Table columns={columns} data={rows} onView={onView} />
         )}
       </div>
 

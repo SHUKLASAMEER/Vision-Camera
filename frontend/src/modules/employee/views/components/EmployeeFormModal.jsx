@@ -16,18 +16,18 @@ function EmployeeFormModal({
   return (
     <Modal open={open} title={isEditing ? 'Edit Employee' : 'Add Employee'} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Employee ID"
             placeholder="e.g. EMP001"
-            className="col-span-2"
+            className="sm:col-span-2"
             value={values.employeeId}
             onChange={(e) => onChange('employeeId', e.target.value)}
             error={errors.employeeId}
           />
           <Field
             label="Full Name"
-            className="col-span-2"
+            className="sm:col-span-2"
             value={values.fullName}
             onChange={(e) => onChange('fullName', e.target.value)}
             error={errors.fullName}
@@ -47,7 +47,7 @@ function EmployeeFormModal({
           />
           <Field
             label="Home Address"
-            className="col-span-2"
+            className="sm:col-span-2"
             value={values.address}
             onChange={(e) => onChange('address', e.target.value)}
             error={errors.address}
@@ -72,7 +72,7 @@ function EmployeeFormModal({
           />
         </div>
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 max-sm:*:flex-1">
           <Button variant="outline" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>

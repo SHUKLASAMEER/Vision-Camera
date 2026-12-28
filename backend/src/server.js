@@ -10,6 +10,6 @@ async function start() {
 }
 
 start().catch((error) => {
-  console.error(`Could not start, check that MySQL is running and the DB_* settings are right: ${error.message}`)
+  console.error(`Could not start, check that MySQL is running and the DB_* settings are right (first time: npm run db:setup): ${error.message}`)
   process.exit(1)
 })

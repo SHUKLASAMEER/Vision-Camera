@@ -35,7 +35,7 @@ function SellFromStockModal({
         )}
 
         {selectedItem && (
-          <div className="grid grid-cols-2 gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
+          <div className="grid gap-2 rounded-lg bg-brand-50 sm:grid-cols-2 sm:gap-3 px-4 py-3 text-sm text-gray-700">
             <p>
               <span className="text-gray-500">Part Name: </span>
               {selectedItem.partName}
@@ -59,7 +59,7 @@ function SellFromStockModal({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Client Name"
             value={values.clientName}
@@ -112,7 +112,7 @@ function SellFromStockModal({
           />
         </div>
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 max-sm:*:flex-1">
           <Button variant="outline" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>

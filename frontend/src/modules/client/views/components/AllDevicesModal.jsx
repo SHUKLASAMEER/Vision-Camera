@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import Modal from '@/shared/components/Modal'
 import Field from '@/shared/components/Field'
 import Card from '@/shared/components/Card'
+import StatusBadge from '@/shared/components/StatusBadge'
 
 function DeviceFields(item) {
   return [
@@ -46,7 +47,7 @@ function AllDevicesModal({
       maxWidthClassName="max-w-3xl"
     >
       {!loading && hasAnyDevices && (
-        <div className="mb-4 grid grid-cols-3 gap-3">
+        <div className="mb-4 grid gap-3 sm:grid-cols-3">
           <Field
             label="Search"
             placeholder="Terminal ID, Part Name, Part Code"
@@ -98,15 +99,7 @@ function AllDevicesModal({
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <span
-                      className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium ${
-                        item.condition === 'Not Good'
-                          ? 'bg-red-50 text-red-600'
-                          : 'bg-emerald-50 text-emerald-600'
-                      }`}
-                    >
-                      {item.condition}
-                    </span>
+                    <StatusBadge tone={item.condition === 'Not Good' ? 'bad' : 'good'}>{item.condition}</StatusBadge>
                     <ChevronDown
                       size={16}
                       className={`text-gray-400 transition-transform ${
@@ -120,7 +113,7 @@ function AllDevicesModal({
                   <dl className="mt-3 space-y-1.5 border-t border-gray-100 pt-3 text-sm">
                     {DeviceFields(item).map((field) => (
                       <div key={field.label} className="flex gap-2">
-                        <dt className="w-40 shrink-0 text-gray-500">{field.label}</dt>
+                        <dt className="w-32 shrink-0 text-gray-500 sm:w-40">{field.label}</dt>
                         <dd className="font-medium text-gray-900">{field.value || '—'}</dd>
                       </div>
                     ))}

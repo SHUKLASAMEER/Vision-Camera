@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown } from 'lucide-react'
+import { placeBeside } from '@/shared/utils/placeBeside'
+
+const LIST_MAX_HEIGHT = 240
 
 // Accepts either plain strings/numbers or { value, label, keywords } objects.
 // `keywords` (defaults to label) is the composite text a query is matched
@@ -40,8 +43,9 @@ function SearchableSelect({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [highlightedIndex, setHighlightedIndex] = useState(0)
-  const [position, setPosition] = useState({ top: 0, left: 0, width: 0 })
+  const [position, setPosition] = useState({})
 
+  const inputId = useId()
   const fieldRef = useRef(null)
   const inputRef = useRef(null)
   const listRef = useRef(null)
@@ -64,7 +68,7 @@ function SearchableSelect({
     function updatePosition() {
       const rect = fieldRef.current?.getBoundingClientRect()
       if (!rect) return
-      setPosition({ top: rect.bottom + 4, left: rect.left, width: rect.width })
+      setPosition({ ...placeBeside(rect, LIST_MAX_HEIGHT), left: rect.left, width: rect.width })
     }
 
     updatePosition()
@@ -137,16 +141,17 @@ function SearchableSelect({
   }
 
   const displayValue = open ? query : (selected?.label ?? '')
-  const borderClass = error ? 'border-red-400' : 'border-gray-200'
+  const borderClass = error ? 'border-red-400' : 'border-gray-300'
 
   return (
     <div className={className}>
       {label && (
-        <label className="mb-1.5 block text-xs font-medium italic text-gray-500">{label}</label>
+        <label htmlFor={inputId} className="mb-1.5 block text-xs font-medium text-gray-600">{label}</label>
       )}
       <div className="relative" ref={fieldRef}>
         <input
           ref={inputRef}
+          id={inputId}
           type="text"
           role="combobox"
           aria-expanded={open}
@@ -160,22 +165,22 @@ function SearchableSelect({
             if (!open) setOpen(true)
           }}
           onKeyDown={handleKeyDown}
-          className={`w-full rounded-lg border px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none ${borderClass}`}
+          className={`w-full rounded-lg border bg-white px-3 py-2.5 text-base text-gray-800 transition-colors focus:border-brand-600 focus:ring-3 focus:ring-brand-600/15 sm:text-sm placeholder:text-gray-400 focus:outline-none ${borderClass}`}
         />
         <ChevronDown
           size={16}
           className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-gray-400"
         />
       </div>
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
 
       {open &&
         createPortal(
           <ul
             ref={listRef}
             role="listbox"
-            style={{ position: 'fixed', top: position.top, left: position.left, width: position.width }}
-            className="z-[1300] max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+            style={{ position: 'fixed', ...position }}
+            className="z-[1300] overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
           >
             {showClearRow && (
               <li>

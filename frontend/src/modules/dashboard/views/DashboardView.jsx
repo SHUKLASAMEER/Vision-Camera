@@ -28,6 +28,8 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded'
 import BuildCircleOutlinedIcon from '@mui/icons-material/BuildCircleOutlined'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded'
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import StatCard from '@/shared/components/StatCard'
 import ActivityItem from '@/modules/dashboard/views/components/ActivityItem'
 import { useDashboardPresenter } from '@/modules/dashboard/presenters/useDashboardPresenter'
@@ -71,6 +73,13 @@ function DashboardView() {
     stats,
     activities,
     totalActivitiesCount,
+    filteredActivitiesCount,
+    activityPage,
+    activityPageCount,
+    activityRangeStart,
+    activityRangeEnd,
+    goToPrevActivityPage,
+    goToNextActivityPage,
     inventoryInsights,
     deploymentInsights,
     loading,
@@ -129,7 +138,7 @@ function DashboardView() {
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
+        <Stack direction="row" spacing={1.25} useFlexGap sx={{ flexWrap: 'wrap' }}>
           <Tooltip title="Refresh dashboard data">
             <span>
               <IconButton
@@ -189,10 +198,10 @@ function DashboardView() {
       )}
 
       {/* KPI Summary Cards */}
-      <Grid container spacing={2.5} sx={{ mt: 2 }}>
+      <Grid container spacing={{ xs: 1.5, sm: 2.5 }} sx={{ mt: 2.5 }}>
         {loading ? (
           Array.from({ length: 4 }).map((_, index) => (
-            <Grid key={index} size={{ xs: 12, sm: 6, lg: 3 }}>
+            <Grid key={index} size={{ xs: 6, lg: 3 }}>
               <Skeleton variant="rounded" height={142} sx={{ borderRadius: '16px' }} />
             </Grid>
           ))
@@ -201,7 +210,7 @@ function DashboardView() {
             {stats.map((stat) => {
               const visual = STAT_VISUALS[stat.key] ?? {}
               return (
-                <Grid key={stat.key ?? stat.label} size={{ xs: 12, sm: 6, lg: 3 }}>
+                <Grid key={stat.key ?? stat.label} size={{ xs: 6, lg: 3 }}>
                   <StatCard
                     label={stat.label}
                     value={stat.value}
@@ -215,7 +224,7 @@ function DashboardView() {
               )
             })}
 
-            <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <Grid size={{ xs: 6, lg: 3 }}>
               <StatCard
                 label="LOW STOCK ALERTS"
                 value={inventoryInsights.lowStockCount}
@@ -241,11 +250,11 @@ function DashboardView() {
       </Grid>
 
       {/* Insights Row: Stock Distribution + Client Deployments */}
-      <Grid container spacing={2.5} sx={{ mt: 0.5 }}>
+      <Grid container spacing={2.5} sx={{ mt: 2.5 }}>
         {/* Inventory Health */}
         <Grid size={{ xs: 12, lg: 7 }}>
           <Card sx={{ height: '100%' }}>
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <Box
                 sx={{
                   display: 'flex',
@@ -264,6 +273,7 @@ function DashboardView() {
                 </Box>
                 <Button
                   size="small"
+                  sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
                   endIcon={<ArrowForwardRoundedIcon sx={{ fontSize: 16 }} />}
                   onClick={() => navigate('/inventory/in-stock')}
                 >
@@ -364,7 +374,7 @@ function DashboardView() {
                     <WarningAmberRoundedIcon sx={{ fontSize: 16 }} />
                     Low Stock Watchlist (≤ 3 units)
                   </Typography>
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
                     {inventoryInsights.lowStockItems.map((item) => (
                       <Chip
                         key={item.id}
@@ -389,7 +399,7 @@ function DashboardView() {
         {/* Client Deployments & Hardware Condition */}
         <Grid size={{ xs: 12, lg: 5 }}>
           <Card sx={{ height: '100%' }}>
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <Box
                 sx={{
                   display: 'flex',
@@ -408,6 +418,7 @@ function DashboardView() {
                 </Box>
                 <Button
                   size="small"
+                  sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}
                   endIcon={<ArrowForwardRoundedIcon sx={{ fontSize: 16 }} />}
                   onClick={() => navigate('/client/view')}
                 >
@@ -571,7 +582,7 @@ function DashboardView() {
 
       {/* Filterable Recent Activities Feed */}
       <Card sx={{ mt: 2.5 }}>
-        <CardContent sx={{ p: 3 }}>
+        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
           <Box
             sx={{
               display: 'flex',
@@ -586,7 +597,7 @@ function DashboardView() {
                 Recent Activities
               </Typography>
               <Typography sx={{ fontSize: '0.8rem', color: DASHBOARD_COLORS.mutedText }}>
-                Showing {activities.length} of {totalActivitiesCount} recent events
+                Showing {activityRangeStart}–{activityRangeEnd} of {filteredActivitiesCount} recent events
               </Typography>
             </Box>
 
@@ -676,6 +687,53 @@ function DashboardView() {
                   <ActivityItem key={activity.id} {...activity} />
                 ))}
               </List>
+            )}
+
+            {!loading && activityPageCount > 1 && (
+              <Box
+                sx={{
+                  mt: 2,
+                  pt: 2,
+                  borderTop: `1px solid ${DASHBOARD_COLORS.border}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 1.5,
+                }}
+              >
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="secondary"
+                  startIcon={<ChevronLeftRoundedIcon sx={{ fontSize: 18 }} />}
+                  disabled={activityPage <= 1}
+                  onClick={goToPrevActivityPage}
+                >
+                  Previous
+                </Button>
+
+                <Typography
+                  sx={{
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    color: DASHBOARD_COLORS.slateText,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Page {activityPage} of {activityPageCount}
+                </Typography>
+
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="secondary"
+                  endIcon={<ChevronRightRoundedIcon sx={{ fontSize: 18 }} />}
+                  disabled={activityPage >= activityPageCount}
+                  onClick={goToNextActivityPage}
+                >
+                  Next
+                </Button>
+              </Box>
             )}
           </Box>
         </CardContent>

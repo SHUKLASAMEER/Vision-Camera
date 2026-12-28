@@ -12,6 +12,7 @@ import {
 
 const DEFAULT_ACTIVITY_LIMIT = 10
 const EXPANDED_ACTIVITY_LIMIT = 50
+const ACTIVITY_PAGE_SIZE = 5
 
 export function useDashboardPresenter() {
   const { user } = useAuth()
@@ -27,6 +28,7 @@ export function useDashboardPresenter() {
   const [showingAll, setShowingAll] = useState(false)
   const [activityQuery, setActivityQuery] = useState('')
   const [activityCategory, setActivityCategory] = useState('all')
+  const [activityPage, setActivityPage] = useState(1)
   const [lastUpdated, setLastUpdated] = useState('')
 
   const load = useCallback(
@@ -114,6 +116,35 @@ export function useDashboardPresenter() {
     })
   }, [activities, activityCategory, activityQuery])
 
+  const activityPageCount = Math.max(
+    1,
+    Math.ceil(filteredActivities.length / ACTIVITY_PAGE_SIZE),
+  )
+  const currentActivityPage = Math.min(activityPage, activityPageCount)
+
+  useEffect(() => {
+    setActivityPage(1)
+  }, [activityQuery, activityCategory, activities])
+
+  const pagedActivities = useMemo(() => {
+    const start = (currentActivityPage - 1) * ACTIVITY_PAGE_SIZE
+    return filteredActivities.slice(start, start + ACTIVITY_PAGE_SIZE)
+  }, [filteredActivities, currentActivityPage])
+
+  const activityRangeStart =
+    filteredActivities.length === 0
+      ? 0
+      : (currentActivityPage - 1) * ACTIVITY_PAGE_SIZE + 1
+  const activityRangeEnd = Math.min(
+    currentActivityPage * ACTIVITY_PAGE_SIZE,
+    filteredActivities.length,
+  )
+
+  const goToPrevActivityPage = () =>
+    setActivityPage((page) => Math.max(1, page - 1))
+  const goToNextActivityPage = () =>
+    setActivityPage((page) => Math.min(activityPageCount, page + 1))
+
   const greeting = {
     period: getGreetingPeriod(),
     name: user?.name?.split(' ')[0] ?? 'there',
@@ -123,8 +154,15 @@ export function useDashboardPresenter() {
   return {
     greeting,
     stats,
-    activities: filteredActivities,
+    activities: pagedActivities,
     totalActivitiesCount: activities.length,
+    filteredActivitiesCount: filteredActivities.length,
+    activityPage: currentActivityPage,
+    activityPageCount,
+    activityRangeStart,
+    activityRangeEnd,
+    goToPrevActivityPage,
+    goToNextActivityPage,
     inventoryInsights,
     deploymentInsights,
     loading,

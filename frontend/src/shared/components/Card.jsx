@@ -1,6 +1,6 @@
 function Card({ className = '', children }) {
   return (
-    <div className={`rounded-xl border border-gray-200 ${className}`}>
+    <div className={`rounded-xl border border-gray-200 bg-white ${className}`}>
       {children}
     </div>
   )

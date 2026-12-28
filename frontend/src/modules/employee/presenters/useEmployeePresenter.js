@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
+import { getEmployeeStats } from '@/modules/employee/models/employeeStats.model'
 import { getEmployeeColumns } from '@/modules/employee/presenters/employeeColumns'
 import {
   toEmployeeFormValues,
@@ -149,6 +150,8 @@ export function useEmployeePresenter() {
 
   return {
     rows,
+    stats: getEmployeeStats(rows),
+    onView: openView,
     columns,
     loading,
     filters,

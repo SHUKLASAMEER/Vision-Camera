@@ -19,7 +19,7 @@ function LabelForm({ values, errors, submitting, onChange, onSubmit, onClose }) 
       <p className="text-sm text-gray-500">
         Stock is added when a label is scanned, not when it is created. Each label works once.
       </p>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         {FIELDS.map(({ key, ...field }) => (
           <Field
             key={key}
@@ -30,7 +30,7 @@ function LabelForm({ values, errors, submitting, onChange, onSubmit, onClose }) 
           />
         ))}
       </div>
-      <div className="flex justify-end gap-3">
+      <div className="flex justify-end gap-3 max-sm:*:flex-1">
         <Button variant="outline" onClick={onClose} disabled={submitting}>
           Cancel
         </Button>
@@ -57,7 +57,7 @@ function LabelPreview({ labels, onPrint, onBack }) {
           </div>
         ))}
       </div>
-      <div className="flex justify-end gap-3">
+      <div className="flex justify-end gap-3 max-sm:*:flex-1">
         <Button variant="outline" onClick={onBack}>
           Back
         </Button>

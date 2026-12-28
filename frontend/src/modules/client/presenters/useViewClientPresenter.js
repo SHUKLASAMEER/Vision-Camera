@@ -4,6 +4,7 @@ import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import { CONDITION_OPTIONS } from '@/modules/inventory/models/inventory.model'
+import { getClientStats } from '@/modules/client/models/clientStats.model'
 import { getExtraFieldNames } from '@/shared/utils/extraFields'
 import { useExportPresenter } from '@/shared/presenters/useExportPresenter'
 import { CLIENT_EXPORT_COLUMNS } from '@/modules/client/models/clientExport.columns'
@@ -248,6 +249,7 @@ export function useViewClientPresenter() {
 
   return {
     fileActions,
+    stats: getClientStats(clients),
     clients,
     loading,
     filters,

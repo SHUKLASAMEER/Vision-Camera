@@ -19,7 +19,7 @@ function InventoryFormModal({
   return (
     <Modal open={open} title={isEditing ? 'Edit In-Stock Item' : 'Add In-Stock Item'} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Terminal ID"
             value={values.terminalId}
@@ -76,14 +76,14 @@ function InventoryFormModal({
           />
           <Field
             label="Notes"
-            className="col-span-2"
+            className="sm:col-span-2"
             value={values.notes}
             onChange={(e) => onChange('notes', e.target.value)}
           />
           <ExtraFieldInputs names={extraFieldNames} values={values.extraFields} onChange={onChangeExtra} />
         </div>
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 max-sm:*:flex-1">
           <Button variant="outline" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>

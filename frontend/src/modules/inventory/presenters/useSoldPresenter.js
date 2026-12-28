@@ -8,6 +8,7 @@ import { useExportPresenter } from '@/shared/presenters/useExportPresenter'
 import { useImportPresenter } from '@/shared/presenters/useImportPresenter'
 import { SOLD_EXPORT_COLUMNS } from '@/modules/inventory/models/inventoryExport.columns'
 import { SOLD_IMPORT_SCHEMA } from '@/modules/inventory/models/soldImport.schema'
+import { getSoldStats } from '@/modules/inventory/models/inventoryStats.model'
 import { getSoldColumns } from '@/modules/inventory/presenters/soldColumns'
 import {
   toSoldFormValues,
@@ -324,6 +325,8 @@ export function useSoldPresenter() {
 
   return {
     rows,
+    stats: getSoldStats(rows),
+    onView: openView,
     columns,
     loading,
     filters,

@@ -1,3 +1,5 @@
+import FilterPanel from '@/shared/components/FilterPanel'
+import StateMessage from '@/shared/components/StateMessage'
 import PageHeader from '@/shared/components/PageHeader'
 import Field from '@/shared/components/Field'
 import SearchableSelect from '@/shared/components/SearchableSelect'
@@ -13,6 +15,7 @@ import { useViewClientPresenter } from '@/modules/client/presenters/useViewClien
 function ViewClientView() {
   const {
     fileActions,
+    stats,
     clients,
     loading,
     filters,
@@ -36,14 +39,11 @@ function ViewClientView() {
       <PageHeader
         title="View Client"
         subtitle="Monitor, track, and manage inventory in real time."
-        action={
-          <div className="flex flex-wrap justify-end gap-3">
-            <ImportExportButtons {...fileActions} />
-          </div>
-        }
+        stats={stats}
+        action={<ImportExportButtons {...fileActions} />}
       />
 
-      <div className="mt-6 grid grid-cols-3 gap-4">
+      <FilterPanel values={Object.values(filters)} className="lg:grid-cols-3">
         <Field
           label="Company Name"
           placeholder="Company Name"
@@ -64,19 +64,16 @@ function ViewClientView() {
           value={filters.location}
           onChange={(value) => onFilterChange('location', value)}
         />
-      </div>
+      </FilterPanel>
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-4 sm:mt-5">
         {loading ? (
-          <div className="rounded-xl border border-gray-200 py-16 text-center text-sm text-gray-400">
-            Loading clients…
-          </div>
+          <StateMessage loading title="Loading clients…" />
         ) : clients.length === 0 ? (
-          <div className="rounded-xl border border-gray-200 py-16 text-center text-sm text-gray-400">
-            No clients found.
-          </div>
+          <StateMessage title="No clients found" hint="Try clearing a filter, or add a client." />
         ) : (
-          clients.map((client) => (
+          <ul className="grid gap-4 xl:grid-cols-2">
+          {clients.map((client) => (
             <ClientCard
               key={client.id}
               client={client}
@@ -86,7 +83,8 @@ function ViewClientView() {
               onViewDevice={onViewDevice}
               onViewAllDevices={onViewAllDevices}
             />
-          ))
+          ))}
+          </ul>
         )}
       </div>
 

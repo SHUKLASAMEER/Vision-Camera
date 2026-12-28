@@ -2,14 +2,14 @@ import Modal from '@/shared/components/Modal'
 import Table from '@/shared/components/Table'
 
 const COLUMNS = [
-  { key: 'terminalId', label: 'Terminal ID' },
-  { key: 'partCode', label: 'Part Code' },
-  { key: 'supplierName', label: 'Supplier' },
-  { key: 'purchaseDate', label: 'Purchase Date' },
-  { key: 'warrantEnd', label: 'Warranty End' },
-  { key: 'condition', label: 'Status' },
-  { key: 'saleDate', label: 'Installation Date' },
-  { key: 'remarks', label: 'Notes' },
+  { key: 'terminalId', label: 'Terminal ID', card: 'title' },
+  { key: 'partCode', label: 'Part Code', card: 'field' },
+  { key: 'supplierName', label: 'Supplier', card: 'field' },
+  { key: 'purchaseDate', label: 'Purchase Date', card: 'field' },
+  { key: 'warrantEnd', label: 'Warranty End', card: 'field' },
+  { key: 'condition', label: 'Status', card: 'field' },
+  { key: 'saleDate', label: 'Installation Date', card: 'field' },
+  { key: 'remarks', label: 'Notes', card: 'field' },
 ]
 
 function DeviceDetailsModal({ open, title, items, loading, onClose }) {

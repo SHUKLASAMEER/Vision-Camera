@@ -10,6 +10,7 @@ import { useImportPresenter } from '@/shared/presenters/useImportPresenter'
 import { STOCK_EXPORT_COLUMNS } from '@/modules/inventory/models/inventoryExport.columns'
 import { STOCK_IMPORT_SCHEMA } from '@/modules/inventory/models/stockImport.schema'
 import { useQrLabelPresenter } from '@/modules/inventory/presenters/useQrLabelPresenter'
+import { getStockStats } from '@/modules/inventory/models/inventoryStats.model'
 import { useQrScanPresenter } from '@/modules/inventory/presenters/useQrScanPresenter'
 import {
   toInStockFormValues,
@@ -252,6 +253,8 @@ export function useInStockPresenter() {
 
   return {
     rows,
+    stats: getStockStats(rows),
+    onView: openView,
     columns,
     loading,
     filters,

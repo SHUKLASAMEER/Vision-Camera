@@ -115,9 +115,13 @@ function Navbar({ title = '', navItems = [], onMenuClick }) {
         )}
 
         {/* Quick Navigation Search */}
-        <Box sx={{ flex: 1, maxWidth: 420 }}>
+        <Box sx={{ flex: 1, minWidth: 0, maxWidth: 420 }}>
           <Autocomplete
             size="small"
+            sx={{
+              '& .MuiAutocomplete-inputRoot': { pr: { xs: '8px !important', sm: undefined } },
+              '& .MuiAutocomplete-endAdornment': { display: { xs: 'none', sm: 'flex' } },
+            }}
             options={quickLinks}
             value={searchValue}
             groupBy={(option) => option.group}
@@ -150,10 +154,11 @@ function Navbar({ title = '', navItems = [], onMenuClick }) {
             renderInput={(params) => (
               <TextField
                 {...params}
-                placeholder="Jump to page (In-stock, Sold, Clients...)"
+                placeholder="Jump to page"
                 slotProps={{
+                  ...params.slotProps,
                   input: {
-                    ...params.InputProps,
+                    ...params.slotProps.input,
                     startAdornment: (
                       <InputAdornment position="start">
                         <SearchRoundedIcon sx={{ fontSize: 19, color: '#94A3B8', ml: 0.5 }} />

@@ -1,26 +1,43 @@
+import StatusBadge from '@/shared/components/StatusBadge'
+import InitialsAvatar from '@/shared/components/InitialsAvatar'
+import ContactLink from '@/shared/components/ContactLink'
 import DropdownMenu from '@/shared/components/DropdownMenu'
 
 export function getEmployeeColumns({ onView, onEdit, onDelete }) {
   return [
-    { key: 'employeeId', label: 'Employee ID' },
-    { key: 'fullName', label: 'Full Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'phone', label: 'Phone' },
-    { key: 'department', label: 'Department' },
-    { key: 'designation', label: 'Designation' },
+    { key: 'employeeId', label: 'Employee ID', card: 'field' },
+    {
+      key: 'fullName',
+      label: 'Full Name',
+      card: 'title',
+      render: (row) => (
+        <span className="flex min-w-0 items-center gap-3">
+          <InitialsAvatar name={row.fullName} />
+          <span className="min-w-0 font-semibold text-gray-900 max-md:break-words md:truncate">{row.fullName}</span>
+        </span>
+      ),
+    },
+    {
+      key: 'email',
+      label: 'Email',
+      card: 'field',
+      isWide: true,
+      render: (row) => <ContactLink type="email" value={row.email} />,
+    },
+    {
+      key: 'phone',
+      label: 'Phone',
+      card: 'field',
+      render: (row) => <ContactLink type="phone" value={row.phone} />,
+    },
+    { key: 'department', label: 'Department', card: 'field' },
+    { key: 'designation', label: 'Designation', card: 'field' },
     {
       key: 'status',
       label: 'Status',
+      card: 'badge',
       render: (row) => (
-        <span
-          className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium ${
-            row.status === 'Inactive'
-              ? 'bg-red-50 text-red-600'
-              : 'bg-emerald-50 text-emerald-600'
-          }`}
-        >
-          {row.status}
-        </span>
+        <StatusBadge tone={row.status === 'Inactive' ? 'bad' : 'good'}>{row.status}</StatusBadge>
       ),
     },
     {

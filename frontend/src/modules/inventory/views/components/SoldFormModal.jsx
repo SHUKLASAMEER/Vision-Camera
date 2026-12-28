@@ -23,7 +23,7 @@ function SoldFormModal({
       onClose={onClose}
     >
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Product Name"
             value={values.productName}
@@ -95,14 +95,14 @@ function SoldFormModal({
           />
           <Field
             label="Remarks"
-            className="col-span-2"
+            className="sm:col-span-2"
             value={values.remarks}
             onChange={(e) => onChange('remarks', e.target.value)}
           />
           <ExtraFieldInputs names={extraFieldNames} values={values.extraFields} onChange={onChangeExtra} />
         </div>
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 max-sm:*:flex-1">
           <Button variant="outline" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>

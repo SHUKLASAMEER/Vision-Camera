@@ -38,11 +38,9 @@ notifications in MySQL 8 or newer, so MySQL must be running first. On a Mac
 with Homebrew: `brew install mysql && brew services start mysql`.
 
 ```bash
-mysql -u root -e "CREATE DATABASE mould_protector"   # once; add -p if root has a password
-
 cd backend
 npm install
-cp .env.example .env   # set DB_USER and DB_PASSWORD if yours differ
+npm run db:setup       # once: asks for the MySQL root password, creates the database and .env
 npm run db:seed        # optional: demo stock, sales and client (empty database only)
 npm start              # http://localhost:4000
 ```
@@ -50,7 +48,8 @@ npm start              # http://localhost:4000
 The tables are created on the first start. With `NODE_ENV=production` the
 server refuses to start unless `DB_USER`, `DB_PASSWORD` and `DB_NAME` are set.
 
-`npm test` needs MySQL too. It deletes and recreates its own database,
+`npm test` needs MySQL too, with an account that may create databases and users
+(set `DB_USER` and `DB_PASSWORD`). It deletes and recreates its own database,
 `mould_protector_test`, and never touches `mould_protector`.
 
 Login accounts are still fixed in the code (`backend/src/mock/users.mock.js`):
