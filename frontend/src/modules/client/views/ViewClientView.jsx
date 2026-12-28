@@ -2,7 +2,6 @@ import PageHeader from '@/shared/components/PageHeader'
 import Field from '@/shared/components/Field'
 import SearchableSelect from '@/shared/components/SearchableSelect'
 import ConfirmDialog from '@/shared/components/ConfirmDialog'
-import ImportModal from '@/shared/components/ImportModal'
 import ImportExportButtons from '@/shared/components/ImportExportButtons'
 import ClientCard from '@/modules/client/views/components/ClientCard'
 import ClientFormModal from '@/modules/client/views/components/ClientFormModal'
@@ -14,7 +13,6 @@ import { useViewClientPresenter } from '@/modules/client/presenters/useViewClien
 function ViewClientView() {
   const {
     fileActions,
-    importModalProps,
     clients,
     loading,
     filters,
@@ -92,7 +90,6 @@ function ViewClientView() {
         )}
       </div>
 
-      <ImportModal {...importModalProps} />
       <ClientFormModal {...editForm} />
       <AssignDevicesModal {...devicesForm} />
       <DeviceDetailsModal {...deviceDetailsModal} />

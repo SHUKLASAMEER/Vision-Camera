@@ -5,7 +5,8 @@ import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import { CONDITION_OPTIONS } from '@/modules/inventory/models/inventory.model'
 import { getExtraFieldNames } from '@/shared/utils/extraFields'
-import { useClientFiles } from '@/modules/client/presenters/useClientFiles'
+import { useExportPresenter } from '@/shared/presenters/useExportPresenter'
+import { CLIENT_EXPORT_COLUMNS } from '@/modules/client/models/clientExport.columns'
 import {
   toClientFormValues,
   toClientPayload,
@@ -83,7 +84,11 @@ export function useViewClientPresenter() {
       .catch(() => setEmployees([]))
   }, [])
 
-  const files = useClientFiles({ onImported: load })
+  const fileActions = useExportPresenter({
+    endpoint: '/clients',
+    fileName: 'clients',
+    columns: CLIENT_EXPORT_COLUMNS,
+  })
   const extraFieldNames = useMemo(() => getExtraFieldNames(clients), [clients])
 
   const clientNameOptions = useMemo(() => toSearchableOptions(clients, 'clientName'), [clients])
@@ -242,7 +247,7 @@ export function useViewClientPresenter() {
   }, [allDevicesItems, allDevicesSearch, allDevicesPartName, allDevicesStatus])
 
   return {
-    ...files,
+    fileActions,
     clients,
     loading,
     filters,

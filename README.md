@@ -76,8 +76,8 @@ npm run start:backend
 
 ## Import and export
 
-In-stock, Sold and Client each have **Import** (Excel, CSV or PDF) and
-**Export** (Excel).
+In-stock and Sold each have **Import** (Excel, CSV or PDF) and **Export**
+(Excel). For clients, Import is on Add Client and Export is on View Client.
 
 - Columns the app does not know are saved as extra fields on the record.
 - Stock import adds the quantity to a matching product. Sold import records

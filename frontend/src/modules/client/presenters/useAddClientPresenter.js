@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
-import { useClientFiles } from '@/modules/client/presenters/useClientFiles'
+import { useImportPresenter } from '@/shared/presenters/useImportPresenter'
+import { CLIENT_IMPORT_SCHEMA } from '@/modules/client/models/clientImport.schema'
 import { toClientPayload, toDeviceSelectionsPayload } from '@/modules/client/models/client.model'
 
 const EMPTY_CLIENT = { assignTo: '', clientName: '', phone: '', location: '', companyName: '' }
@@ -53,7 +54,10 @@ export function useAddClientPresenter() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   // Show the imported clients: /client/add -> /client/view, also for Sub Admin.
-  const files = useClientFiles({ onImported: () => navigate(pathname.replace(/add$/, 'view')) })
+  const fileImport = useImportPresenter({
+    schema: CLIENT_IMPORT_SCHEMA,
+    onImported: () => navigate(pathname.replace(/add$/, 'view')),
+  })
 
   const [values, setValues] = useState(EMPTY_CLIENT)
   const [errors, setErrors] = useState({})
@@ -183,7 +187,8 @@ export function useAddClientPresenter() {
   }
 
   return {
-    ...files,
+    fileActions: { onImport: fileImport.openImport },
+    importModalProps: fileImport.modalProps,
     values,
     errors,
     devices,
