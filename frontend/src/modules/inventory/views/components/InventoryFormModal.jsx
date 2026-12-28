@@ -1,5 +1,6 @@
 import Modal from '@/shared/components/Modal'
 import Field from '@/shared/components/Field'
+import ExtraFieldInputs from '@/shared/components/ExtraFieldInputs'
 import Button from '@/shared/components/Button'
 import { INVENTORY_STATUS_OPTIONS } from '@/modules/inventory/models/inventory.model'
 
@@ -79,14 +80,7 @@ function InventoryFormModal({
             value={values.notes}
             onChange={(e) => onChange('notes', e.target.value)}
           />
-          {extraFieldNames.map((name) => (
-            <Field
-              key={name}
-              label={name}
-              value={values.extraFields[name] ?? ''}
-              onChange={(e) => onChangeExtra(name, e.target.value)}
-            />
-          ))}
+          <ExtraFieldInputs names={extraFieldNames} values={values.extraFields} onChange={onChangeExtra} />
         </div>
 
         <div className="flex justify-end gap-3">

@@ -1,5 +1,5 @@
-import { MAX_EXTRA_COLUMNS, parseCsv, rowsFromTable } from '@/modules/inventory/models/importRows.model'
-import { tableFromPdfPages } from '@/modules/inventory/models/pdfTable.model'
+import { MAX_EXTRA_COLUMNS, parseCsv, rowsFromTable } from '@/shared/models/importRows.model'
+import { tableFromPdfPages } from '@/shared/models/pdfTable.model'
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024
 const MAX_PDF_PAGES = 100
@@ -15,7 +15,7 @@ async function readCsv(file) {
   return [parseCsv(await file.text())]
 }
 
-async function readPdf(file) {
+async function readPdf(file, schema) {
   const [pdfjs, { default: PdfWorker }] = await Promise.all([
     import('pdfjs-dist/legacy/build/pdf.mjs'),
     import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker'),
@@ -46,7 +46,7 @@ async function readPdf(file) {
     if (pages.every((items) => items.every((item) => !item.str.trim()))) {
       throw new Error('This PDF is a scanned picture, so its text cannot be read. Use an Excel file or a PDF saved from software.')
     }
-    return [tableFromPdfPages(pages)]
+    return [tableFromPdfPages(pages, schema)]
   } catch (error) {
     if (error.name === 'PasswordException') throw new Error('This PDF is locked with a password. Remove the password first.')
     throw error
@@ -57,10 +57,17 @@ async function readPdf(file) {
   }
 }
 
+export function getRequiredLabels({ fields }) {
+  const labels = Object.values(fields)
+    .filter((field) => field.required)
+    .map((field) => field.label)
+  return `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}`
+}
+
 const READERS = { xlsx: readExcel, csv: readCsv, pdf: readPdf }
 export const ACCEPTED_FILES = Object.keys(READERS).map((extension) => `.${extension}`).join(',')
 
-export async function readInventoryFile(file) {
+export async function readImportFile(file, schema) {
   const extension = file.name.split('.').pop().toLowerCase()
   if (extension === 'xls') {
     throw new Error('Old .xls files are not supported. In Excel, use Save As and choose .xlsx.')
@@ -69,9 +76,11 @@ export async function readInventoryFile(file) {
   if (!read) throw new Error('Choose an Excel (.xlsx), CSV or PDF file.')
   if (file.size > MAX_FILE_BYTES) throw new Error('This file is larger than 10 MB.')
 
-  const results = (await read(file)).map(rowsFromTable).filter(Boolean)
+  const results = (await read(file, schema)).map((table) => rowsFromTable(table, schema)).filter(Boolean)
   if (results.length === 0) {
-    throw new Error('No product table was found. The file needs column titles such as Part Name, Part Code, Supplier and Quantity.')
+    throw new Error(
+      `No ${schema.noun} table was found. The file needs column titles such as ${getRequiredLabels(schema)}.`,
+    )
   }
   const extraColumns = [...new Set(results.flatMap((result) => result.extraColumns))]
   if (extraColumns.length > MAX_EXTRA_COLUMNS) {

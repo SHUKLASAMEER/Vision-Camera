@@ -11,6 +11,7 @@ function createClient({
   location,
   companyName,
   assignedDevices = [],
+  extraFields = {},
   createdAt,
   updatedAt,
 }) {
@@ -23,6 +24,7 @@ function createClient({
     location,
     companyName,
     assignedDevices,
+    extraFields,
     devicesInstalled: formatDevicesInstalled(assignedDevices),
     createdAt: createdAt ?? now,
     updatedAt: updatedAt ?? now,

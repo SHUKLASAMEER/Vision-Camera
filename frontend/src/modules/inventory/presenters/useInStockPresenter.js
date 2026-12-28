@@ -4,12 +4,14 @@ import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import { getInStockColumns } from '@/modules/inventory/presenters/inStockColumns'
-import { useImportPresenter } from '@/modules/inventory/presenters/useImportPresenter'
+import { getExtraFieldNames, toExtraDetails } from '@/shared/utils/extraFields'
+import { useExportPresenter } from '@/shared/presenters/useExportPresenter'
+import { useImportPresenter } from '@/shared/presenters/useImportPresenter'
+import { STOCK_EXPORT_COLUMNS } from '@/modules/inventory/models/inventoryExport.columns'
+import { STOCK_IMPORT_SCHEMA } from '@/modules/inventory/models/stockImport.schema'
 import { useQrLabelPresenter } from '@/modules/inventory/presenters/useQrLabelPresenter'
 import { useQrScanPresenter } from '@/modules/inventory/presenters/useQrScanPresenter'
 import {
-  getExtraFieldNames,
-  toExtraDetails,
   toInStockFormValues,
   toInStockPayload,
   toSellFormValues,
@@ -123,7 +125,12 @@ export function useInStockPresenter() {
 
   const qrScan = useQrScanPresenter({ onAdded: load, onNeedsDetails: openScannedForm })
   const qrLabel = useQrLabelPresenter()
-  const fileImport = useImportPresenter({ onImported: load })
+  const fileImport = useImportPresenter({ schema: STOCK_IMPORT_SCHEMA, onImported: load })
+  const fileExport = useExportPresenter({
+    endpoint: '/inventory/in-stock',
+    fileName: 'in-stock',
+    columns: STOCK_EXPORT_COLUMNS,
+  })
 
   const closeForm = () => setFormOpen(false)
 
@@ -254,7 +261,7 @@ export function useInStockPresenter() {
     onFilterChange: handleFilterChange,
     onSort: handleSort,
     onAddNew: openAddForm,
-    onImport: fileImport.openImport,
+    fileActions: { ...fileExport, onImport: fileImport.openImport },
     importModalProps: fileImport.modalProps,
     onScanQr: qrScan.openScanner,
     onCreateLabels: () => qrLabel.openForm(),

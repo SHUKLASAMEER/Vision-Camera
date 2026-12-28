@@ -20,12 +20,12 @@ function respondIfInvalid(req, res) {
 }
 
 const getEmployees = asyncHandler(async (req, res) => {
-  const employees = employeePresenter.getEmployees(req.query)
+  const employees = await employeePresenter.getEmployees(req.query)
   return success(res, { message: 'Employees fetched.', data: toEmployeeListResponse(employees) })
 })
 
 const getEmployeeById = asyncHandler(async (req, res) => {
-  const employee = employeePresenter.getEmployeeById(req.params.id)
+  const employee = await employeePresenter.getEmployeeById(req.params.id)
   if (!employee) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -34,7 +34,7 @@ const getEmployeeById = asyncHandler(async (req, res) => {
 
 const createEmployee = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const employee = employeePresenter.createEmployee(req.body, req.user)
+  const employee = await employeePresenter.createEmployee(req.body, req.user)
   return success(res, {
     statusCode: httpStatus.CREATED,
     message: 'Employee added.',
@@ -44,7 +44,7 @@ const createEmployee = asyncHandler(async (req, res) => {
 
 const updateEmployee = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const employee = employeePresenter.updateEmployee(req.params.id, req.body, req.user)
+  const employee = await employeePresenter.updateEmployee(req.params.id, req.body, req.user)
   if (!employee) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -52,7 +52,7 @@ const updateEmployee = asyncHandler(async (req, res) => {
 })
 
 const deleteEmployee = asyncHandler(async (req, res) => {
-  const employee = employeePresenter.deleteEmployee(req.params.id, req.user)
+  const employee = await employeePresenter.deleteEmployee(req.params.id, req.user)
   if (!employee) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }

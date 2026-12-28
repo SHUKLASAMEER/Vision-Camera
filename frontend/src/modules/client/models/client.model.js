@@ -5,6 +5,7 @@ export function toClientFormValues(client) {
     phone: client?.phone ?? '',
     location: client?.location ?? '',
     companyName: client?.companyName ?? '',
+    extraFields: client?.extraFields ?? {},
   }
 }
 

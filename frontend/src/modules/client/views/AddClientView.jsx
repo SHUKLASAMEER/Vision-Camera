@@ -4,12 +4,16 @@ import Button from '@/shared/components/Button'
 import Field from '@/shared/components/Field'
 import SearchableSelect from '@/shared/components/SearchableSelect'
 import Card from '@/shared/components/Card'
+import ImportModal from '@/shared/components/ImportModal'
+import ImportExportButtons from '@/shared/components/ImportExportButtons'
 import { useAddClientPresenter } from '@/modules/client/presenters/useAddClientPresenter'
 
 const FORM_ID = 'add-client-form'
 
 function AddClientView() {
   const {
+    fileActions,
+    importModalProps,
     values,
     errors,
     devices,
@@ -31,10 +35,13 @@ function AddClientView() {
         title="Add Client"
         subtitle="Quickly add and organize new client profiles with key details."
         action={
-          <Button type="submit" form={FORM_ID} loading={submitting}>
-            <Plus size={16} />
-            Add Client
-          </Button>
+          <div className="flex flex-wrap justify-end gap-3">
+            <ImportExportButtons {...fileActions} />
+            <Button type="submit" form={FORM_ID} loading={submitting}>
+              <Plus size={16} />
+              Add Client
+            </Button>
+          </div>
         }
       />
 
@@ -147,6 +154,8 @@ function AddClientView() {
           </Card>
         </div>
       </form>
+
+      <ImportModal {...importModalProps} />
     </div>
   )
 }

@@ -1,10 +1,8 @@
 const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
-const app = require('../src/app')
+const { startTestApi } = require('./helpers')
 
-let server
-let base
-let token
+let api
 
 function label(overrides = {}) {
   return JSON.stringify({
@@ -20,27 +18,16 @@ function label(overrides = {}) {
   })
 }
 
-async function call(method, path, body, auth = token) {
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  return { status: response.status, body: await response.json() }
-}
+const call = (...args) => api.call(...args)
 
 const scan = (code) => call('POST', '/inventory/in-stock/scan', { code })
 const stock = async () => (await call('GET', '/inventory/in-stock')).body.data
 
 before(async () => {
-  server = app.listen(0)
-  await new Promise((resolve) => server.once('listening', resolve))
-  base = `http://127.0.0.1:${server.address().port}/api/v1`
-  const login = await call('POST', '/auth/login', { email: 'admin@visioncamera.com', password: 'admin@123' }, null)
-  token = login.body.data.token
+  api = await startTestApi()
 })
 
-after(() => server.close())
+after(() => api.stop())
 
 test('rejects a scan without login', async () => {
   assert.equal((await call('POST', '/inventory/in-stock/scan', { code: label() }, null)).status, 401)

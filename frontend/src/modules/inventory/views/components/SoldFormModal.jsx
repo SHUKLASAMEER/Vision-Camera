@@ -1,9 +1,21 @@
 import Modal from '@/shared/components/Modal'
 import Field from '@/shared/components/Field'
+import ExtraFieldInputs from '@/shared/components/ExtraFieldInputs'
 import Button from '@/shared/components/Button'
 import { CONDITION_OPTIONS } from '@/modules/inventory/models/inventory.model'
 
-function SoldFormModal({ open, isEditing, values, errors, submitting, onChange, onSubmit, onClose }) {
+function SoldFormModal({
+  open,
+  isEditing,
+  values,
+  errors,
+  submitting,
+  extraFieldNames,
+  onChange,
+  onChangeExtra,
+  onSubmit,
+  onClose,
+}) {
   return (
     <Modal
       open={open}
@@ -87,6 +99,7 @@ function SoldFormModal({ open, isEditing, values, errors, submitting, onChange, 
             value={values.remarks}
             onChange={(e) => onChange('remarks', e.target.value)}
           />
+          <ExtraFieldInputs names={extraFieldNames} values={values.extraFields} onChange={onChangeExtra} />
         </div>
 
         <div className="flex justify-end gap-3">

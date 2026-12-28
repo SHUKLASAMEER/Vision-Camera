@@ -6,6 +6,8 @@ import SearchableSelect from '@/shared/components/SearchableSelect'
 import Table from '@/shared/components/Table'
 import ConfirmDialog from '@/shared/components/ConfirmDialog'
 import DetailsModal from '@/shared/components/DetailsModal'
+import ImportModal from '@/shared/components/ImportModal'
+import ImportExportButtons from '@/shared/components/ImportExportButtons'
 import SoldFormModal from '@/modules/inventory/views/components/SoldFormModal'
 import SellFromStockModal from '@/modules/inventory/views/components/SellFromStockModal'
 import { useSoldPresenter } from '@/modules/inventory/presenters/useSoldPresenter'
@@ -23,6 +25,8 @@ function SoldView() {
     onFilterChange,
     onSort,
     onAddNew,
+    fileActions,
+    importModalProps,
     confirmDialogProps,
     detailsModalProps,
     clientDetailsModalProps,
@@ -36,10 +40,13 @@ function SoldView() {
         title="Sold"
         subtitle="Optimize inventory levels to reduce costs and improve service."
         action={
-          <Button onClick={onAddNew}>
-            <Plus size={16} />
-            Add New
-          </Button>
+          <div className="flex flex-wrap justify-end gap-3">
+            <ImportExportButtons {...fileActions} />
+            <Button onClick={onAddNew}>
+              <Plus size={16} />
+              Add New
+            </Button>
+          </div>
         }
       />
 
@@ -90,6 +97,7 @@ function SoldView() {
         )}
       </div>
 
+      <ImportModal {...importModalProps} />
       <SellFromStockModal {...addForm} />
       <SoldFormModal {...form} />
       <DetailsModal {...detailsModalProps} />

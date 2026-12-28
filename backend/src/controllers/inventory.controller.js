@@ -20,19 +20,19 @@ function respondIfInvalid(req, res) {
 }
 
 const getInStock = asyncHandler(async (req, res) => {
-  const rows = inventoryPresenter.getInStock(req.query)
+  const rows = await inventoryPresenter.getInStock(req.query)
   return success(res, { message: 'In-stock inventory fetched.', data: toInventoryListResponse(rows) })
 })
 
 const createInStock = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const item = inventoryPresenter.createInStock(req.body, req.user)
+  const item = await inventoryPresenter.createInStock(req.body, req.user)
   return success(res, { statusCode: httpStatus.CREATED, message: 'In-stock item added.', data: item })
 })
 
 const scanInStock = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const result = inventoryPresenter.scanInStock(req.body.code, req.user)
+  const result = await inventoryPresenter.scanInStock(req.body.code, req.user)
   if (result.status === 'added') {
     return success(res, {
       statusCode: httpStatus.CREATED,
@@ -43,19 +43,9 @@ const scanInStock = asyncHandler(async (req, res) => {
   return success(res, { message: 'Product details are needed for this code.', data: result })
 })
 
-const importInStock = asyncHandler(async (req, res) => {
-  if (respondIfInvalid(req, res)) return
-  const summary = inventoryPresenter.importInStock(req.body.rows, req.user)
-  return success(res, {
-    statusCode: httpStatus.CREATED,
-    message: 'Inventory imported.',
-    data: summary,
-  })
-})
-
 const updateInStock = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const item = inventoryPresenter.updateInStock(req.params.id, req.body, req.user)
+  const item = await inventoryPresenter.updateInStock(req.params.id, req.body, req.user)
   if (!item) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -63,7 +53,7 @@ const updateInStock = asyncHandler(async (req, res) => {
 })
 
 const deleteInStock = asyncHandler(async (req, res) => {
-  const item = inventoryPresenter.deleteInStock(req.params.id, req.user)
+  const item = await inventoryPresenter.deleteInStock(req.params.id, req.user)
   if (!item) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -72,24 +62,24 @@ const deleteInStock = asyncHandler(async (req, res) => {
 
 const sellInStock = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const item = inventoryPresenter.sellInStock(req.params.id, req.body, req.user)
+  const item = await inventoryPresenter.sellInStock(req.params.id, req.body, req.user)
   return success(res, { statusCode: httpStatus.CREATED, message: 'Item marked as sold.', data: item })
 })
 
 const getSold = asyncHandler(async (req, res) => {
-  const rows = inventoryPresenter.getSold(req.query)
+  const rows = await inventoryPresenter.getSold(req.query)
   return success(res, { message: 'Sold inventory fetched.', data: toInventoryListResponse(rows) })
 })
 
 const createSold = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const item = inventoryPresenter.createSold(req.body, req.user)
+  const item = await inventoryPresenter.createSold(req.body, req.user)
   return success(res, { statusCode: httpStatus.CREATED, message: 'Sold item added.', data: item })
 })
 
 const updateSold = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const item = inventoryPresenter.updateSold(req.params.id, req.body, req.user)
+  const item = await inventoryPresenter.updateSold(req.params.id, req.body, req.user)
   if (!item) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -97,7 +87,7 @@ const updateSold = asyncHandler(async (req, res) => {
 })
 
 const deleteSold = asyncHandler(async (req, res) => {
-  const item = inventoryPresenter.deleteSold(req.params.id, req.user)
+  const item = await inventoryPresenter.deleteSold(req.params.id, req.user)
   if (!item) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -105,7 +95,7 @@ const deleteSold = asyncHandler(async (req, res) => {
 })
 
 const restoreSold = asyncHandler(async (req, res) => {
-  const item = inventoryPresenter.restoreSold(req.params.id, req.user)
+  const item = await inventoryPresenter.restoreSold(req.params.id, req.user)
   if (!item) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -116,7 +106,6 @@ module.exports = {
   getInStock,
   createInStock,
   scanInStock,
-  importInStock,
   updateInStock,
   deleteInStock,
   sellInStock,

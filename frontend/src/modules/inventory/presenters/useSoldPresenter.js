@@ -3,6 +3,11 @@ import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
+import { getExtraFieldNames, toExtraDetails } from '@/shared/utils/extraFields'
+import { useExportPresenter } from '@/shared/presenters/useExportPresenter'
+import { useImportPresenter } from '@/shared/presenters/useImportPresenter'
+import { SOLD_EXPORT_COLUMNS } from '@/modules/inventory/models/inventoryExport.columns'
+import { SOLD_IMPORT_SCHEMA } from '@/modules/inventory/models/soldImport.schema'
 import { getSoldColumns } from '@/modules/inventory/presenters/soldColumns'
 import {
   toSoldFormValues,
@@ -11,7 +16,6 @@ import {
   toSellPayload,
   validateSellForm,
   CONDITION_OPTIONS,
-  toExtraDetails,
 } from '@/modules/inventory/models/inventory.model'
 
 const INITIAL_FILTERS = { clientName: '', partCode: '', condition: '', productName: '' }
@@ -78,6 +82,15 @@ export function useSoldPresenter() {
     [rows],
   )
 
+  const extraFieldNames = useMemo(() => getExtraFieldNames(rows), [rows])
+
+  const fileImport = useImportPresenter({ schema: SOLD_IMPORT_SCHEMA, onImported: load })
+  const fileExport = useExportPresenter({
+    endpoint: '/inventory/sold',
+    fileName: 'sold',
+    columns: SOLD_EXPORT_COLUMNS,
+  })
+
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
   }
@@ -102,6 +115,10 @@ export function useSoldPresenter() {
 
   const setFormField = (key, value) => {
     setFormValues((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const setFormExtraField = (name, value) => {
+    setFormValues((prev) => ({ ...prev, extraFields: { ...prev.extraFields, [name]: value } }))
   }
 
   const submitForm = async (event) => {
@@ -296,6 +313,7 @@ export function useSoldPresenter() {
   }
 
   const columns = getSoldColumns({
+    extraFieldNames,
     onView: openView,
     onEdit: openEditForm,
     onViewClient: handleViewClient,
@@ -316,6 +334,8 @@ export function useSoldPresenter() {
     onFilterChange: handleFilterChange,
     onSort: handleSort,
     onAddNew: openAddFromStock,
+    fileActions: { ...fileExport, onImport: fileImport.openImport },
+    importModalProps: fileImport.modalProps,
     confirmDialogProps,
     detailsModalProps,
     clientDetailsModalProps,
@@ -326,7 +346,9 @@ export function useSoldPresenter() {
       submitting: formSubmitting,
       isEditing: true,
       onClose: closeForm,
+      extraFieldNames,
       onChange: setFormField,
+      onChangeExtra: setFormExtraField,
       onSubmit: submitForm,
     },
     addForm: {

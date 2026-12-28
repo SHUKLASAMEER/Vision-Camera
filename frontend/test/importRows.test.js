@@ -1,7 +1,21 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { matchHeader, parseCsv, rowsFromTable, validateImportRow } from '../src/modules/inventory/models/importRows.model.js'
-import { tableFromPdfPages } from '../src/modules/inventory/models/pdfTable.model.js'
+import {
+  matchHeader as matchHeaderFor, parseCsv, parseDevices, rowsFromTable as rowsFor, toImportPayload, toIsoDate, validateImportRow as validateFor,
+} from '../src/shared/models/importRows.model.js'
+import { tableFromPdfPages as tableFor } from '../src/shared/models/pdfTable.model.js'
+import { buildExportSheet } from '../src/shared/models/exportSheet.model.js'
+import { STOCK_IMPORT_SCHEMA as STOCK } from '../src/modules/inventory/models/stockImport.schema.js'
+import { SOLD_IMPORT_SCHEMA as SOLD } from '../src/modules/inventory/models/soldImport.schema.js'
+import { CLIENT_IMPORT_SCHEMA as CLIENT } from '../src/modules/client/models/clientImport.schema.js'
+import { SOLD_EXPORT_COLUMNS, STOCK_EXPORT_COLUMNS } from '../src/modules/inventory/models/inventoryExport.columns.js'
+import { CLIENT_EXPORT_COLUMNS } from '../src/modules/client/models/clientExport.columns.js'
+
+const matchHeader = (cells) => matchHeaderFor(cells, STOCK)
+const rowsFromTable = (table) => rowsFor(table, STOCK)
+const tableFromPdfPages = (pages) => tableFor(pages, STOCK)
+const blankRow = Object.fromEntries([...Object.keys(STOCK.fields).map((key) => [key, '']), ['extraFields', {}]])
+const validateImportRow = (row) => validateFor({ ...blankRow, ...row }, STOCK)
 
 const pick = (row, ...keys) => keys.map((key) => row[key])
 
@@ -78,4 +92,42 @@ test('keeps left-aligned text under a centred title, also when a cell is blank',
 
 test('returns an empty table for a PDF without text', () => {
   assert.deepEqual(tableFromPdfPages([[]]), [])
+})
+
+test('reads dates day first and rejects ones that do not exist', () => {
+  assert.deepEqual(['5/1/2026', '05-01-2026', '2026-01-05', '31/02/2026', '2026', 'soon'].map(toIsoDate), ['2026-01-05', '2026-01-05', '2026-01-05', null, null, null])
+})
+
+test('reads device lists, also with dashes and commas in names', () => {
+  assert.deepEqual(parseDevices('7-36mm Lens - 2, Cable - RS-23 port - 5; Stand (1), Cam x 3'), [
+    { deviceName: '7-36mm Lens', qty: 2 }, { deviceName: 'Cable - RS-23 port', qty: 5 }, { deviceName: 'Stand', qty: 1 }, { deviceName: 'Cam', qty: 3 },
+  ])
+  assert.deepEqual(['Camera', 'Cam - 0', 'Cam - 2, Stand'].map(parseDevices), [null, null, null])
+})
+
+test('keeps companies whose name starts with Total', () => {
+  const { rows, skipped } = rowsFor([['Name', 'Company', 'Mobile'], ['Asha', 'Total Engineering', 91235], ['Grand Total', '', 1]], CLIENT)
+  assert.deepEqual([rows.length, rows[0].companyName, skipped], [1, 'Total Engineering', 1])
+})
+
+test('reads sold records and checks date, quantity and condition', () => {
+  const { rows } = rowsFor([['Item', 'Customer', 'Sold By', 'Qty', 'Date', 'Condition', 'Bill No'], ['Lens', 'A', 'B', 1, new Date(Date.UTC(2026, 0, 5)), 'not good', 9], ['IR', 'A', 'B', 0, '31/02/2026', 'ok', 9]], SOLD)
+  assert.deepEqual(validateFor(rows[0], SOLD), {})
+  assert.deepEqual(toImportPayload(rows[0], SOLD), { productName: 'Lens', qty: 1, clientName: 'A', sellerName: 'B', saleDate: '2026-01-05', condition: 'Not Good', extraFields: { 'Bill No': '9' } })
+  assert.deepEqual(Object.keys(validateFor(rows[1], SOLD)).sort(), ['condition', 'qty', 'saleDate'])
+})
+
+test('an exported file can be imported again without losing or inventing anything', () => {
+  const createdAt = '2026-12-28T10:00:00.000Z'
+  const cases = [
+    [STOCK, STOCK_EXPORT_COLUMNS, { terminalId: '5', partName: 'Lens', partCode: '007', supplierName: 'G', qty: 4, purchaseDate: '12/12/2012', warrantyEnd: '07/2028', location: 'R', notes: 'n', extraFields: { HSN: '1', Empty: '' } }, { status: 'In Stock' }],
+    [SOLD, SOLD_EXPORT_COLUMNS, { terminalId: '5', productName: 'Lens', partCode: 'L', supplierName: 'G', qty: 4, clientName: 'C', sellerName: 'S', saleDate: '2026-01-05', warrantEnd: '07/2028', location: 'R', software: '5', firmwareVersion: '1', condition: 'Good', remarks: 'r', extraFields: { Bill: '9' } }, {}],
+    [CLIENT, CLIENT_EXPORT_COLUMNS, { clientName: 'A', companyName: 'B', phone: '+91 1', location: 'L', assignTo: 'V', assignedDevices: [{ deviceName: 'Cable - RS-23 port', qty: 5 }], extraFields: { GST: '2' } }, {}],
+  ]
+  for (const [schema, columns, item, ignored] of cases) {
+    const { data } = buildExportSheet([{ ...item, ...ignored, createdAt }], columns)
+    const { rows } = rowsFor(data.map((row) => row.map((cell) => cell?.value ?? null)), schema)
+    assert.deepEqual(validateFor(rows[0], schema), {})
+    assert.deepEqual(toImportPayload(rows[0], schema), item)
+  }
 })

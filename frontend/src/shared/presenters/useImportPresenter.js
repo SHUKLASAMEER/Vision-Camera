@@ -1,30 +1,30 @@
 import { useMemo, useState } from 'react'
 import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
-import { MAX_IMPORT_ROWS, validateImportRow } from '@/modules/inventory/models/importRows.model'
-import { readInventoryFile } from '@/modules/inventory/presenters/readInventoryFile'
+import {
+  MAX_IMPORT_ROWS,
+  toImportPayload,
+  validateImportRow,
+} from '@/shared/models/importRows.model'
+import { getRequiredLabels, readImportFile } from '@/shared/services/readImportFile'
 
-const TEMPLATE_CSV =
-  'Part Name,Part Code,Supplier Name,Quantity,Purchase Date,Warranty End,Terminal ID,Location,Notes\r\n' +
-  'IR Light,IR-01,Guru,10,28/12/2026,12/2028,,Rack 1,\r\n'
+const toCsvLine = (cells) => cells.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(',')
 
-function toImportPayload(row) {
-  const { key: _key, extraFields, ...fields } = row
-  const filled = Object.entries(fields).filter(([, value]) => value.trim() !== '')
-  // Blank extra values are sent too, so an empty column still becomes a field.
-  return { ...Object.fromEntries(filled), extraFields, qty: Number(row.qty) }
-}
-
-function downloadTemplate() {
-  const url = URL.createObjectURL(new Blob([`\uFEFF${TEMPLATE_CSV}`], { type: 'text/csv' }))
+// One example row with every field, so the titles are always recognised.
+function downloadSample({ noun, fields }) {
+  const columns = Object.values(fields)
+  const csv = [columns.map(({ label }) => label), columns.map(({ sample = '' }) => sample)]
+    .map(toCsvLine)
+    .join('\r\n')
+  const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = 'inventory-import-template.csv'
+  link.download = `${noun.replaceAll(' ', '-')}-import-sample.csv`
   link.click()
   URL.revokeObjectURL(url)
 }
 
-export function useImportPresenter({ onImported }) {
+export function useImportPresenter({ schema, onImported }) {
   const { showSuccess } = useToast()
   const [open, setOpen] = useState(false)
   const [fileName, setFileName] = useState('')
@@ -36,8 +36,8 @@ export function useImportPresenter({ onImported }) {
   const [submitting, setSubmitting] = useState(false)
 
   const errorsByKey = useMemo(
-    () => new Map(rows.map(({ key, ...row }) => [key, validateImportRow(row)])),
-    [rows],
+    () => new Map(rows.map((row) => [row.key, validateImportRow(row, schema)])),
+    [rows, schema],
   )
   const invalidCount = [...errorsByKey.values()].filter((errors) => Object.keys(errors).length > 0).length
 
@@ -62,10 +62,10 @@ export function useImportPresenter({ onImported }) {
     reset()
     setReading(true)
     try {
-      const result = await readInventoryFile(file)
-      if (result.rows.length === 0) throw new Error('The table in this file has no products.')
+      const result = await readImportFile(file, schema)
+      if (result.rows.length === 0) throw new Error(`The table in this file has no ${schema.noun}s.`)
       if (result.rows.length > MAX_IMPORT_ROWS) {
-        throw new Error(`This file has ${result.rows.length} products. Import at most ${MAX_IMPORT_ROWS} at a time.`)
+        throw new Error(`This file has ${result.rows.length} ${schema.noun}s. Import at most ${MAX_IMPORT_ROWS} at a time.`)
       }
       setRows(result.rows.map((row, index) => ({ ...row, key: index })))
       setExtraColumns(result.extraColumns)
@@ -100,18 +100,18 @@ export function useImportPresenter({ onImported }) {
     )
   }
 
-  const fillSupplier = (supplierName) => {
-    setRows((prev) => prev.map((row) => (row.supplierName.trim() ? row : { ...row, supplierName })))
+  const fillBlanks = (field, value) => {
+    setRows((prev) => prev.map((row) => (row[field].trim() ? row : { ...row, [field]: value })))
   }
 
   const handleSubmit = async () => {
     setSubmitting(true)
     setError('')
     try {
-      const { data } = await apiClient.post('/inventory/in-stock/import', {
-        rows: rows.map(toImportPayload),
+      const { data } = await apiClient.post(schema.endpoint, {
+        rows: rows.map((row) => toImportPayload(row, schema)),
       })
-      showSuccess(`Import done: ${data.created} new, ${data.updated} added to existing stock.`)
+      showSuccess(`Import done: ${data.created} new, ${data.updated} ${schema.updatedText}.`)
       setOpen(false)
       onImported()
     } catch (err) {
@@ -124,6 +124,8 @@ export function useImportPresenter({ onImported }) {
   return {
     openImport,
     modalProps: {
+      schema,
+      requiredLabels: getRequiredLabels(schema),
       open,
       fileName,
       rows,
@@ -135,12 +137,12 @@ export function useImportPresenter({ onImported }) {
       reading,
       submitting,
       onFile: handleFile,
-      onDownloadTemplate: downloadTemplate,
+      onDownloadSample: () => downloadSample(schema),
       onChangeRow: changeRow,
       onChangeExtra: changeExtra,
       onRemoveExtraColumn: removeExtraColumn,
       onRemoveRow: (key) => setRows((prev) => prev.filter((row) => row.key !== key)),
-      onFillSupplier: fillSupplier,
+      onFillBlanks: fillBlanks,
       onBack: reset,
       onSubmit: handleSubmit,
       onClose: () => !submitting && setOpen(false),

@@ -1,11 +1,11 @@
-const activityRepository = require('../repositories/activity.repository.mock')
+const activityRepository = require('../repositories/activity.repository')
 const userRepository = require('../repositories/user.repository.mock')
 
-function listRecent(limit = 10) {
-  return activityRepository.getAll().slice(0, limit)
+async function listRecent(limit = 10) {
+  return activityRepository.getRecent(limit)
 }
 
-function record({ type, message, actorId }) {
+async function record({ type, message, actorId }) {
   const actor = actorId ? userRepository.findById(actorId) : null
   return activityRepository.add({
     type,

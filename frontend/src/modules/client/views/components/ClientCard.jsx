@@ -1,4 +1,5 @@
 import Card from '@/shared/components/Card'
+import { toExtraDetails } from '@/shared/utils/extraFields'
 import DropdownMenu from '@/shared/components/DropdownMenu'
 
 function ClientCard({ client, onEdit, onAssignDevices, onDelete, onViewDevice, onViewAllDevices }) {
@@ -26,6 +27,14 @@ function ClientCard({ client, onEdit, onAssignDevices, onDelete, onViewDevice, o
             <dt className="text-gray-500">Company name</dt>
             <dd className="font-medium text-gray-900">{client.companyName}</dd>
           </div>
+          {toExtraDetails(client)
+            .filter(({ value }) => value)
+            .map(({ label, value }) => (
+              <div key={label} className="flex gap-2">
+                <dt className="text-gray-500">{label}</dt>
+                <dd className="font-medium text-gray-900">{value}</dd>
+              </div>
+            ))}
         </dl>
         <DropdownMenu
           items={[

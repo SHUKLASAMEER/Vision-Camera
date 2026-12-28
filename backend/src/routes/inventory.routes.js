@@ -1,17 +1,21 @@
 const { Router } = require('express')
 const inventoryController = require('../controllers/inventory.controller')
+const importController = require('../controllers/import.controller')
 const authenticate = require('../middleware/authenticate.middleware')
 const authorize = require('../middleware/authorize.middleware')
 const { ROLES } = require('../constants/roles')
 const {
   createInStockValidation,
   scanInStockValidation,
-  importInStockValidation,
   updateInStockValidation,
   sellInStockValidation,
   createSoldValidation,
   updateSoldValidation,
 } = require('../validations/inventory.validation')
+const {
+  importInStockValidation,
+  importSoldValidation,
+} = require('../validations/import.validation')
 
 const router = Router()
 const anyRole = authorize(ROLES.ADMIN, ROLES.SUBADMIN)
@@ -36,7 +40,7 @@ router.post(
   authenticate,
   anyRole,
   importInStockValidation,
-  inventoryController.importInStock,
+  importController.importInStock,
 )
 router.put(
   '/in-stock/:id',
@@ -56,6 +60,13 @@ router.post(
 
 router.get('/sold', authenticate, anyRole, inventoryController.getSold)
 router.post('/sold', authenticate, anyRole, createSoldValidation, inventoryController.createSold)
+router.post(
+  '/sold/import',
+  authenticate,
+  anyRole,
+  importSoldValidation,
+  importController.importSold,
+)
 router.put(
   '/sold/:id',
   authenticate,

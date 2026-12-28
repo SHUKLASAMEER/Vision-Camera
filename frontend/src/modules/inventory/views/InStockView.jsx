@@ -1,4 +1,4 @@
-import { FileUp, Plus, QrCode, ScanLine } from 'lucide-react'
+import { Plus, QrCode, ScanLine } from 'lucide-react'
 import PageHeader from '@/shared/components/PageHeader'
 import Button from '@/shared/components/Button'
 import Field from '@/shared/components/Field'
@@ -8,7 +8,8 @@ import ConfirmDialog from '@/shared/components/ConfirmDialog'
 import DetailsModal from '@/shared/components/DetailsModal'
 import InventoryFormModal from '@/modules/inventory/views/components/InventoryFormModal'
 import SellModal from '@/modules/inventory/views/components/SellModal'
-import ImportModal from '@/modules/inventory/views/components/ImportModal'
+import ImportModal from '@/shared/components/ImportModal'
+import ImportExportButtons from '@/shared/components/ImportExportButtons'
 import QrLabelModal from '@/modules/inventory/views/components/QrLabelModal'
 import QrScanModal from '@/modules/inventory/views/components/QrScanModal'
 import { useInStockPresenter } from '@/modules/inventory/presenters/useInStockPresenter'
@@ -25,7 +26,7 @@ function InStockView() {
     onFilterChange,
     onSort,
     onAddNew,
-    onImport,
+    fileActions,
     importModalProps,
     onScanQr,
     onCreateLabels,
@@ -52,10 +53,7 @@ function InStockView() {
               <ScanLine size={16} />
               Scan QR
             </Button>
-            <Button variant="outline" onClick={onImport}>
-              <FileUp size={16} />
-              Import
-            </Button>
+            <ImportExportButtons {...fileActions} />
             <Button onClick={onAddNew}>
               <Plus size={16} />
               Add New

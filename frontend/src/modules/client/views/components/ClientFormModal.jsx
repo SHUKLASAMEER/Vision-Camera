@@ -1,6 +1,7 @@
 import Modal from '@/shared/components/Modal'
 import Field from '@/shared/components/Field'
 import SearchableSelect from '@/shared/components/SearchableSelect'
+import ExtraFieldInputs from '@/shared/components/ExtraFieldInputs'
 import Button from '@/shared/components/Button'
 
 function ClientFormModal({
@@ -9,7 +10,9 @@ function ClientFormModal({
   errors,
   submitting,
   employeeOptions,
+  extraFieldNames,
   onChange,
+  onChangeExtra,
   onSubmit,
   onClose,
 }) {
@@ -53,6 +56,7 @@ function ClientFormModal({
             onChange={(e) => onChange('companyName', e.target.value)}
             error={errors.companyName}
           />
+          <ExtraFieldInputs names={extraFieldNames} values={values.extraFields} onChange={onChangeExtra} />
         </div>
 
         <div className="flex justify-end gap-3">

@@ -2,6 +2,8 @@ import PageHeader from '@/shared/components/PageHeader'
 import Field from '@/shared/components/Field'
 import SearchableSelect from '@/shared/components/SearchableSelect'
 import ConfirmDialog from '@/shared/components/ConfirmDialog'
+import ImportModal from '@/shared/components/ImportModal'
+import ImportExportButtons from '@/shared/components/ImportExportButtons'
 import ClientCard from '@/modules/client/views/components/ClientCard'
 import ClientFormModal from '@/modules/client/views/components/ClientFormModal'
 import AssignDevicesModal from '@/modules/client/views/components/AssignDevicesModal'
@@ -11,6 +13,8 @@ import { useViewClientPresenter } from '@/modules/client/presenters/useViewClien
 
 function ViewClientView() {
   const {
+    fileActions,
+    importModalProps,
     clients,
     loading,
     filters,
@@ -34,6 +38,11 @@ function ViewClientView() {
       <PageHeader
         title="View Client"
         subtitle="Monitor, track, and manage inventory in real time."
+        action={
+          <div className="flex flex-wrap justify-end gap-3">
+            <ImportExportButtons {...fileActions} />
+          </div>
+        }
       />
 
       <div className="mt-6 grid grid-cols-3 gap-4">
@@ -83,6 +92,7 @@ function ViewClientView() {
         )}
       </div>
 
+      <ImportModal {...importModalProps} />
       <ClientFormModal {...editForm} />
       <AssignDevicesModal {...devicesForm} />
       <DeviceDetailsModal {...deviceDetailsModal} />

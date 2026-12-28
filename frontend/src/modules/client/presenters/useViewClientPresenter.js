@@ -4,6 +4,8 @@ import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import { CONDITION_OPTIONS } from '@/modules/inventory/models/inventory.model'
+import { getExtraFieldNames } from '@/shared/utils/extraFields'
+import { useClientFiles } from '@/modules/client/presenters/useClientFiles'
 import {
   toClientFormValues,
   toClientPayload,
@@ -81,6 +83,9 @@ export function useViewClientPresenter() {
       .catch(() => setEmployees([]))
   }, [])
 
+  const files = useClientFiles({ onImported: load })
+  const extraFieldNames = useMemo(() => getExtraFieldNames(clients), [clients])
+
   const clientNameOptions = useMemo(() => toSearchableOptions(clients, 'clientName'), [clients])
   const locationOptions = useMemo(() => toSearchableOptions(clients, 'location'), [clients])
   const employeeOptions = useMemo(() => toSearchableOptions(employees, 'fullName'), [employees])
@@ -95,6 +100,10 @@ export function useViewClientPresenter() {
   }
   const closeEdit = () => setEditOpen(false)
   const setEditField = (key, value) => setEditValues((prev) => ({ ...prev, [key]: value }))
+
+  const setEditExtraField = (name, value) => {
+    setEditValues((prev) => ({ ...prev, extraFields: { ...prev.extraFields, [name]: value } }))
+  }
 
   const submitEdit = async (event) => {
     event.preventDefault()
@@ -233,6 +242,7 @@ export function useViewClientPresenter() {
   }, [allDevicesItems, allDevicesSearch, allDevicesPartName, allDevicesStatus])
 
   return {
+    ...files,
     clients,
     loading,
     filters,
@@ -252,7 +262,9 @@ export function useViewClientPresenter() {
       submitting: editSubmitting,
       employeeOptions,
       onClose: closeEdit,
+      extraFieldNames,
       onChange: setEditField,
+      onChangeExtra: setEditExtraField,
       onSubmit: submitEdit,
     },
     devicesForm: {

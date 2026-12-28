@@ -1,10 +1,11 @@
 const dashboardService = require('../services/dashboard.service')
 
-function getDashboardData(activityLimit) {
-  return {
-    stats: dashboardService.getStats(),
-    activities: dashboardService.getActivities(activityLimit),
-  }
+async function getDashboardData(activityLimit) {
+  const [stats, activities] = await Promise.all([
+    dashboardService.getStats(),
+    dashboardService.getActivities(activityLimit),
+  ])
+  return { stats, activities }
 }
 
 module.exports = { getDashboardData }

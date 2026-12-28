@@ -20,12 +20,12 @@ function respondIfInvalid(req, res) {
 }
 
 const getClients = asyncHandler(async (req, res) => {
-  const clients = clientPresenter.getClients(req.query)
+  const clients = await clientPresenter.getClients(req.query)
   return success(res, { message: 'Clients fetched.', data: toClientListResponse(clients) })
 })
 
 const getClientById = asyncHandler(async (req, res) => {
-  const client = clientPresenter.getClientById(req.params.id)
+  const client = await clientPresenter.getClientById(req.params.id)
   if (!client) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -34,13 +34,13 @@ const getClientById = asyncHandler(async (req, res) => {
 
 const createClient = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const client = clientPresenter.createClient(req.body, req.user)
+  const client = await clientPresenter.createClient(req.body, req.user)
   return success(res, { statusCode: httpStatus.CREATED, message: 'Client added.', data: client })
 })
 
 const updateClient = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const client = clientPresenter.updateClient(req.params.id, req.body, req.user)
+  const client = await clientPresenter.updateClient(req.params.id, req.body, req.user)
   if (!client) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -48,7 +48,7 @@ const updateClient = asyncHandler(async (req, res) => {
 })
 
 const deleteClient = asyncHandler(async (req, res) => {
-  const client = clientPresenter.deleteClient(req.params.id, req.user)
+  const client = await clientPresenter.deleteClient(req.params.id, req.user)
   if (!client) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }
@@ -57,7 +57,7 @@ const deleteClient = asyncHandler(async (req, res) => {
 
 const assignDevices = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
-  const client = clientPresenter.assignDevices(req.params.id, req.body.assignedDevices, req.user)
+  const client = await clientPresenter.assignDevices(req.params.id, req.body.assignedDevices, req.user)
   if (!client) {
     return failure(res, { statusCode: httpStatus.NOT_FOUND, message: messages.NOT_FOUND })
   }

@@ -1,6 +1,15 @@
+import { toExtraColumns } from '@/shared/utils/extraFields'
 import DropdownMenu from '@/shared/components/DropdownMenu'
 
-export function getSoldColumns({ onView, onEdit, onViewClient, onPrint, onRestore, onDelete }) {
+export function getSoldColumns({
+  extraFieldNames,
+  onView,
+  onEdit,
+  onViewClient,
+  onPrint,
+  onRestore,
+  onDelete,
+}) {
   return [
     { key: 'terminalId', label: 'Terminal ID' },
     { key: 'productName', label: 'Product Name', sortable: true },
@@ -27,6 +36,7 @@ export function getSoldColumns({ onView, onEdit, onViewClient, onPrint, onRestor
       ),
     },
     { key: 'saleDate', label: 'Sale Date' },
+    ...toExtraColumns(extraFieldNames),
     {
       key: 'action',
       label: '',

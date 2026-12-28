@@ -8,7 +8,7 @@ async function login(email, password) {
 
   const token = jwtLib.sign({ id: user.id, email: user.email, role: user.role })
 
-  notify({
+  await notify({
     type: 'auth.login',
     title: 'Login Successful',
     message: `${user.name} logged in.`,
@@ -18,8 +18,8 @@ async function login(email, password) {
   return { user, token }
 }
 
-function logout(user) {
-  notify({
+async function logout(user) {
+  await notify({
     type: 'auth.logout',
     title: 'Logout',
     message: `${user?.name ?? 'A user'} logged out.`,

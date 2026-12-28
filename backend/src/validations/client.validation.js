@@ -1,6 +1,8 @@
 const { body } = require('express-validator')
+const { extraFieldsValidation } = require('./import.validation')
 
 const createClientValidation = [
+  extraFieldsValidation,
   body('assignTo').notEmpty().withMessage('Assign to is required.'),
   body('clientName').notEmpty().withMessage('Client name is required.'),
   body('phone').notEmpty().withMessage('Phone number is required.'),
@@ -16,6 +18,7 @@ const createClientValidation = [
 ]
 
 const updateClientValidation = [
+  extraFieldsValidation,
   body('assignTo').optional().notEmpty().withMessage('Assign to cannot be empty.'),
   body('clientName').optional().notEmpty().withMessage('Client name cannot be empty.'),
   body('phone').optional().notEmpty().withMessage('Phone number cannot be empty.'),

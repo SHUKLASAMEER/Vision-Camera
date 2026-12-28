@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { apiClient } from '@/shared/services/apiClient'
 import { useToast } from '@/shared/hooks/useToast'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
+import { useClientFiles } from '@/modules/client/presenters/useClientFiles'
 import { toClientPayload, toDeviceSelectionsPayload } from '@/modules/client/models/client.model'
 
 const EMPTY_CLIENT = { assignTo: '', clientName: '', phone: '', location: '', companyName: '' }
@@ -48,6 +50,10 @@ function validateDevices(devices, inStockById) {
 
 export function useAddClientPresenter() {
   const { showSuccess, showError } = useToast()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  // Show the imported clients: /client/add -> /client/view, also for Sub Admin.
+  const files = useClientFiles({ onImported: () => navigate(pathname.replace(/add$/, 'view')) })
 
   const [values, setValues] = useState(EMPTY_CLIENT)
   const [errors, setErrors] = useState({})
@@ -177,6 +183,7 @@ export function useAddClientPresenter() {
   }
 
   return {
+    ...files,
     values,
     errors,
     devices,

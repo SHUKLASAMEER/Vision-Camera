@@ -1,3 +1,4 @@
+import { toExtraColumns } from '@/shared/utils/extraFields'
 import DropdownMenu from '@/shared/components/DropdownMenu'
 
 // Shown only once some product has a value, to keep the table narrow.
@@ -16,11 +17,7 @@ export function getInStockColumns({ rows, extraFieldNames, onView, onEdit, onDel
     { key: 'purchaseDate', label: 'Purchase Date' },
     { key: 'warrantyEnd', label: 'Warranty End' },
     ...OPTIONAL_COLUMNS.filter(({ key }) => rows.some((row) => row[key])),
-    ...extraFieldNames.map((name) => ({
-      key: `extra:${name}`,
-      label: name,
-      render: (row) => row.extraFields?.[name],
-    })),
+    ...toExtraColumns(extraFieldNames),
     {
       key: 'status',
       label: 'Status',

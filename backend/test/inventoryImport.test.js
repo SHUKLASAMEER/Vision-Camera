@@ -1,30 +1,19 @@
 const { test, before, after } = require('node:test')
 const assert = require('node:assert/strict')
-const app = require('../src/app')
+const { startTestApi } = require('./helpers')
 
-let server
-let base
-let token
+let api
 const row = (overrides = {}) => ({ partName: 'Imp', partCode: 'I-1', supplierName: 'Guru', qty: 2, warrantyEnd: '', ...overrides })
 
-async function call(method, path, body, auth = token) {
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  return { status: response.status, body: await response.json() }
-}
+const call = (...args) => api.call(...args)
 const importRows = (rows) => call('POST', '/inventory/in-stock/import', { rows })
 const stock = async () => (await call('GET', '/inventory/in-stock')).body.data
 
 before(async () => {
-  server = app.listen(0)
-  await new Promise((resolve) => server.once('listening', resolve))
-  base = `http://127.0.0.1:${server.address().port}/api/v1`
-  token = (await call('POST', '/auth/login', { email: 'admin@visioncamera.com', password: 'admin@123' }, null)).body.data.token
+  api = await startTestApi()
 })
-after(() => server.close())
+
+after(() => api.stop())
 
 test('requires login', async () => {
   assert.equal((await call('POST', '/inventory/in-stock/import', { rows: [row()] }, null)).status, 401)
@@ -33,7 +22,7 @@ test('requires login', async () => {
 test('adds new products and raises quantity of existing ones', async () => {
   const first = await importRows([row(), row({ partName: 'Other', partCode: 'O-1' }), row({ qty: 3 })])
   assert.equal(first.status, 201)
-  assert.deepEqual(first.body.data, { created: 2, updated: 1, totalQty: 7 })
+  assert.deepEqual(first.body.data, { created: 2, updated: 1 })
   assert.equal((await stock()).find((item) => item.partCode === 'I-1').qty, 5)
 })
 

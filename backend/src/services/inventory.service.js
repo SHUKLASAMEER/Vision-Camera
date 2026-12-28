@@ -1,6 +1,7 @@
-const inventoryRepository = require('../repositories/inventory.repository.mock')
-const soldRepository = require('../repositories/sold.repository.mock')
-const scannedLabelRepository = require('../repositories/scannedLabel.repository.mock')
+const inventoryRepository = require('../repositories/inventory.repository')
+const soldRepository = require('../repositories/sold.repository')
+const scannedLabelRepository = require('../repositories/scannedLabel.repository')
+const { transactional } = require('../db/pool')
 const { notify } = require('../services/notify')
 const { parseQrCode } = require('../utils/qrCode')
 const { applySearch, applyFilters, applySort } = require('../utils/queryHelpers')
@@ -26,22 +27,22 @@ function conflictError(message) {
   return error
 }
 
-function listInStock(query = {}) {
+async function listInStock(query = {}) {
   const { q, status, supplierName, partName, partCode, purchaseDate, sortBy, sortDir } = query
-  let rows = inventoryRepository.getAll()
+  let rows = await inventoryRepository.getAll()
   rows = applySearch(rows, IN_STOCK_SEARCH_FIELDS, q)
   rows = applyFilters(rows, { status, supplierName, partName, partCode, purchaseDate })
   rows = applySort(rows, sortBy, sortDir)
   return rows
 }
 
-function getInStockById(id) {
+async function getInStockById(id) {
   return inventoryRepository.getById(id)
 }
 
-function addInStock(payload, actor) {
-  const item = inventoryRepository.add(payload)
-  notify({
+async function addInStock(payload, actor) {
+  const item = await inventoryRepository.add(payload)
+  await notify({
     type: 'inventory.created',
     title: 'Inventory Added',
     message: `New inventory "${item.partName}" was added (${item.qty} unit(s)).`,
@@ -50,10 +51,10 @@ function addInStock(payload, actor) {
   return item
 }
 
-function isSameProduct(item, product) {
-  return ['partName', 'partCode', 'supplierName', 'warrantyEnd'].every(
-    (field) => String(item[field] ?? '').toLowerCase() === product[field].toLowerCase(),
-  )
+// Rows with the same key are the same product, so their stock is added up.
+function getProductKey({ partName, partCode, supplierName, warrantyEnd }) {
+  const parts = [partName, partCode, supplierName, warrantyEnd]
+  return JSON.stringify(parts.map((part) => String(part ?? '').trim().toLowerCase()))
 }
 
 // New values win, but a blank never wipes out a value that is already there.
@@ -62,61 +63,42 @@ function mergeExtraFields(current = {}, incoming = {}) {
   return { ...current, ...Object.fromEntries(updates) }
 }
 
-// Adds to the matching in-stock row, or creates one for a new product.
-function addToStock(product) {
-  const existing = inventoryRepository.getAll().find((item) => isSameProduct(item, product))
-  const item = existing
-    ? inventoryRepository.update(existing.id, {
-        qty: existing.qty + product.qty,
-        extraFields: mergeExtraFields(existing.extraFields, product.extraFields),
-      })
-    : inventoryRepository.add({
-        ...product,
-        purchaseDate: product.purchaseDate || new Date().toISOString().slice(0, 10),
-      })
-  return { item, isNew: !existing }
-}
-
-function toImportedProduct(row) {
-  const text = (field) => (row[field] ?? '').trim()
-  return {
-    terminalId: text('terminalId') || undefined,
-    partName: text('partName'),
-    partCode: text('partCode'),
-    supplierName: text('supplierName'),
-    qty: row.qty,
-    purchaseDate: text('purchaseDate'),
-    warrantyEnd: text('warrantyEnd'),
-    location: text('location'),
-    notes: text('notes'),
-    extraFields: row.extraFields ?? {},
+// Adds each product to its matching in-stock row, or creates one for it.
+async function addToStock(products) {
+  const itemByKey = new Map()
+  for (const item of await inventoryRepository.getAll()) {
+    const key = getProductKey(item)
+    if (!itemByKey.has(key)) itemByKey.set(key, item)
   }
+
+  const results = []
+  for (const product of products) {
+    const key = getProductKey(product)
+    const existing = itemByKey.get(key)
+    const item = existing
+      ? await inventoryRepository.update(existing.id, {
+          qty: existing.qty + product.qty,
+          extraFields: mergeExtraFields(existing.extraFields, product.extraFields),
+        })
+      : await inventoryRepository.add({
+          ...product,
+          purchaseDate: product.purchaseDate || new Date().toISOString().slice(0, 10),
+        })
+    itemByKey.set(key, item)
+    results.push({ item, isNew: !existing })
+  }
+  return results
 }
 
-// Rows are fully validated before this runs, so an import is all or nothing.
-function importIntoStock(rows, actor) {
-  const products = rows.map(toImportedProduct)
-  const created = products.map(addToStock).filter(({ isNew }) => isNew).length
-  const totalQty = products.reduce((sum, product) => sum + product.qty, 0)
-
-  notify({
-    type: 'inventory.created',
-    title: 'Inventory Imported',
-    message: `Imported ${rows.length} row(s) from a file (${totalQty} unit(s)).`,
-    actorId: actor?.id,
-  })
-  return { created, updated: rows.length - created, totalQty }
-}
-
-function addScannedLabel({ serial, product }, actor) {
-  if (scannedLabelRepository.has(serial)) {
+async function addScannedLabel({ serial, product }, actor) {
+  if (await scannedLabelRepository.has(serial)) {
     throw conflictError(`This label (${serial}) has already been added to inventory.`)
   }
 
-  const { item } = addToStock(product)
-  scannedLabelRepository.add(serial, item.id)
+  const [{ item }] = await addToStock([product])
+  await scannedLabelRepository.add(serial, item.id)
 
-  notify({
+  await notify({
     type: 'inventory.created',
     title: 'Inventory Added by QR',
     message: `Scanned ${product.qty} unit(s) of "${item.partName}" into stock (${item.qty} total).`,
@@ -127,14 +109,13 @@ function addScannedLabel({ serial, product }, actor) {
 
 // App labels go straight into stock. Any other code can't be trusted to be a
 // unique unit, so it changes nothing: the user confirms the details in a form.
-function scanIntoStock(rawCode, actor) {
+async function scanIntoStock(rawCode, actor) {
   const parsed = parseQrCode(rawCode)
   if (parsed.type === 'invalid') throw badRequestError('This QR label is incomplete or damaged.')
   if (parsed.type === 'label') return addScannedLabel(parsed, actor)
 
-  const matches = inventoryRepository
-    .getAll()
-    .filter((item) => String(item.partCode).toLowerCase() === parsed.code.toLowerCase())
+  const items = await inventoryRepository.getAll()
+  const matches = items.filter((item) => item.partCode.toLowerCase() === parsed.code.toLowerCase())
   return {
     status: 'needs_details',
     code: parsed.code,
@@ -142,10 +123,10 @@ function scanIntoStock(rawCode, actor) {
   }
 }
 
-function updateInStock(id, payload, actor) {
-  const item = inventoryRepository.update(id, payload)
+async function updateInStock(id, payload, actor) {
+  const item = await inventoryRepository.update(id, payload)
   if (!item) return null
-  notify({
+  await notify({
     type: 'inventory.updated',
     title: 'Inventory Updated',
     message: `Updated in-stock item "${item.partName}" (Terminal ${item.terminalId}).`,
@@ -154,12 +135,12 @@ function updateInStock(id, payload, actor) {
   return item
 }
 
-function removeInStock(id, actor) {
-  const item = inventoryRepository.remove(id)
+async function removeInStock(id, actor) {
+  const item = await inventoryRepository.remove(id)
   if (!item) return null
   // A deleted row was likely a mistake, so let its labels be scanned again.
-  scannedLabelRepository.removeByInStockId(item.id)
-  notify({
+  await scannedLabelRepository.removeByInStockId(item.id)
+  await notify({
     type: 'inventory.deleted',
     title: 'Inventory Deleted',
     message: `Removed "${item.partName}" from in-stock inventory.`,
@@ -168,25 +149,25 @@ function removeInStock(id, actor) {
   return item
 }
 
-function listSold(query = {}) {
+async function listSold(query = {}) {
   const { q, condition, clientName, partCode, productName, sortBy, sortDir } = query
-  let rows = soldRepository.getAll()
+  let rows = await soldRepository.getAll()
   rows = applySearch(rows, SOLD_SEARCH_FIELDS, q)
   rows = applyFilters(rows, { condition, clientName, partCode, productName })
   rows = applySort(rows, sortBy, sortDir)
   return rows
 }
 
-function getSoldById(id) {
+async function getSoldById(id) {
   return soldRepository.getById(id)
 }
 
 // Manual sold-entry path (no linked in-stock row) — kept for data entry that
 // didn't originate from an in-stock item. The primary flow is
 // sellFromInStock() below, which is what the frontend's "Mark Sold" action uses.
-function addSold(payload, actor) {
-  const item = soldRepository.add(payload)
-  notify({
+async function addSold(payload, actor) {
+  const item = await soldRepository.add(payload)
+  await notify({
     type: 'inventory.sold',
     title: 'Product Sold',
     message: `Recorded sale of "${item.productName}" to ${item.clientName}.`,
@@ -195,10 +176,10 @@ function addSold(payload, actor) {
   return item
 }
 
-function updateSold(id, payload, actor) {
-  const item = soldRepository.update(id, payload)
+async function updateSold(id, payload, actor) {
+  const item = await soldRepository.update(id, payload)
   if (!item) return null
-  notify({
+  await notify({
     type: 'sold.updated',
     title: 'Sold Record Updated',
     message: `Updated sold record for "${item.productName}" (${item.clientName}).`,
@@ -207,10 +188,10 @@ function updateSold(id, payload, actor) {
   return item
 }
 
-function removeSold(id, actor) {
-  const item = soldRepository.remove(id)
+async function removeSold(id, actor) {
+  const item = await soldRepository.remove(id)
   if (!item) return null
-  notify({
+  await notify({
     type: 'sold.deleted',
     title: 'Sold Record Deleted',
     message: `Removed sold record for "${item.productName}".`,
@@ -219,8 +200,8 @@ function removeSold(id, actor) {
   return item
 }
 
-function sellFromInStock(inStockId, payload, actor) {
-  const source = inventoryRepository.getById(inStockId)
+async function sellFromInStock(inStockId, payload, actor) {
+  const source = await inventoryRepository.getById(inStockId)
   if (!source) throw notFoundError('In-stock item not found.')
 
   const qtyToSell = Number(payload.qty ?? source.qty)
@@ -229,12 +210,12 @@ function sellFromInStock(inStockId, payload, actor) {
   }
 
   if (qtyToSell === source.qty) {
-    inventoryRepository.remove(source.id)
+    await inventoryRepository.remove(source.id)
   } else {
-    inventoryRepository.update(source.id, { qty: source.qty - qtyToSell })
+    await inventoryRepository.update(source.id, { qty: source.qty - qtyToSell })
   }
 
-  const soldItem = soldRepository.add({
+  const soldItem = await soldRepository.add({
     terminalId: source.terminalId,
     productName: source.partName,
     supplierName: source.supplierName,
@@ -254,7 +235,7 @@ function sellFromInStock(inStockId, payload, actor) {
     extraFields: source.extraFields,
   })
 
-  notify({
+  await notify({
     type: 'inventory.sold',
     title: 'Product Sold',
     message: `Terminal ID ${source.terminalId} ("${source.partName}") has been marked as Sold to ${payload.clientName}.`,
@@ -264,17 +245,19 @@ function sellFromInStock(inStockId, payload, actor) {
   return soldItem
 }
 
-function restoreSold(soldId, actor) {
-  const soldItem = soldRepository.getById(soldId)
+async function restoreSold(soldId, actor) {
+  const soldItem = await soldRepository.getById(soldId)
   if (!soldItem) return null
 
-  soldRepository.remove(soldId)
+  await soldRepository.remove(soldId)
 
-  const linkedItem = soldItem.inStockItemId ? inventoryRepository.getById(soldItem.inStockItemId) : null
+  const linkedItem = soldItem.inStockItemId
+    ? await inventoryRepository.getById(soldItem.inStockItemId)
+    : null
   if (linkedItem) {
-    inventoryRepository.update(linkedItem.id, { qty: linkedItem.qty + soldItem.qty })
+    await inventoryRepository.update(linkedItem.id, { qty: linkedItem.qty + soldItem.qty })
   } else {
-    inventoryRepository.add({
+    await inventoryRepository.add({
       terminalId: soldItem.terminalId,
       partName: soldItem.productName,
       partCode: soldItem.partCode,
@@ -287,7 +270,7 @@ function restoreSold(soldId, actor) {
     })
   }
 
-  notify({
+  await notify({
     type: 'inventory.restored',
     title: 'Inventory Restored',
     message: `Restored ${soldItem.qty} unit(s) of "${soldItem.productName}" back to in-stock inventory.`,
@@ -298,18 +281,19 @@ function restoreSold(soldId, actor) {
 }
 
 module.exports = {
+  mergeExtraFields,
   listInStock,
   getInStockById,
-  addInStock,
-  scanIntoStock,
-  importIntoStock,
-  updateInStock,
-  removeInStock,
+  addInStock: transactional(addInStock),
+  scanIntoStock: transactional(scanIntoStock),
+  addToStock: transactional(addToStock),
+  updateInStock: transactional(updateInStock),
+  removeInStock: transactional(removeInStock),
   listSold,
   getSoldById,
-  addSold,
-  updateSold,
-  removeSold,
-  sellFromInStock,
-  restoreSold,
+  addSold: transactional(addSold),
+  updateSold: transactional(updateSold),
+  removeSold: transactional(removeSold),
+  sellFromInStock: transactional(sellFromInStock),
+  restoreSold: transactional(restoreSold),
 }

@@ -11,7 +11,7 @@ This is a monorepo containing two fully independent applications:
 ```
 vision-camera/
 ├── frontend/   React + Vite + Tailwind SPA (Admin / Sub Admin dashboards)
-├── backend/    Node.js + Express mock-data API (JWT auth, MVP architecture)
+├── backend/    Node.js + Express API with MySQL storage (JWT auth, MVP architecture)
 ├── docs/       Project-level documentation
 ├── package.json  Convenience scripts only — not a workspace/monorepo tool
 └── README.md
@@ -19,10 +19,8 @@ vision-camera/
 
 `frontend/` and `backend/` each have their own `package.json`,
 `node_modules`, and `.gitignore`, and can be installed, run, built, and
-deployed **completely independently** of one another. The frontend
-currently runs on mock/local data and is not yet wired to call the backend
-API (see `frontend/src/shared/services/apiClient.js` for the integration
-point when that happens).
+deployed **completely independently** of one another. The frontend calls the
+backend API through `frontend/src/shared/services/apiClient.js`.
 
 ## Running the frontend
 
@@ -35,15 +33,27 @@ npm run build     # production build to frontend/dist
 
 ## Running the backend
 
+The backend stores stock, sales, clients, employees, activities and
+notifications in MySQL 8 or newer, so MySQL must be running first. On a Mac
+with Homebrew: `brew install mysql && brew services start mysql`.
+
 ```bash
+mysql -u root -e "CREATE DATABASE mould_protector"   # once; add -p if root has a password
+
 cd backend
 npm install
-cp .env.example .env
-npm start         # http://localhost:4000
+cp .env.example .env   # set DB_USER and DB_PASSWORD if yours differ
+npm run db:seed        # optional: demo stock, sales and client (empty database only)
+npm start              # http://localhost:4000
 ```
 
-Mock login credentials (used by the frontend and accepted by the backend's
-`/api/v1/auth/login`):
+The tables are created on the first start. With `NODE_ENV=production` the
+server refuses to start unless `DB_USER`, `DB_PASSWORD` and `DB_NAME` are set.
+
+`npm test` needs MySQL too. It deletes and recreates its own database,
+`mould_protector_test`, and never touches `mould_protector`.
+
+Login accounts are still fixed in the code (`backend/src/mock/users.mock.js`):
 
 | Role      | Email                          | Password       |
 |-----------|---------------------------------|----------------|
@@ -64,9 +74,21 @@ npm run build:frontend
 npm run start:backend
 ```
 
+## Import and export
+
+In-stock, Sold and Client each have **Import** (Excel, CSV or PDF) and
+**Export** (Excel).
+
+- Columns the app does not know are saved as extra fields on the record.
+- Stock import adds the quantity to a matching product. Sold import records
+  past sales and does not change stock. Client import updates a client with
+  the same client and company name.
+- Export contains every record on that page, whatever filters are set, and
+  the file can be imported again.
+
 ## Deployment
 
 Because the two apps are fully decoupled, they can be deployed to separate
 targets (e.g. frontend to a static host/CDN, backend to a Node host) without
 any shared build step. Point the frontend's `VITE_API_BASE_URL` env var at
-the deployed backend URL once the two are wired together.
+the deployed backend URL.

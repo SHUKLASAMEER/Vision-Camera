@@ -1,7 +1,7 @@
-const notificationRepository = require('../repositories/notification.repository.mock')
+const notificationRepository = require('../repositories/notification.repository')
 
 function list() {
-  return notificationRepository.getAll()
+  return notificationRepository.getInbox()
 }
 
 function record({ type, title, message }) {

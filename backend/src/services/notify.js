@@ -5,9 +5,9 @@ const notificationService = require('./notification.service')
 // activity feed and the navbar's notification inbox from one call, so
 // domain services (inventory/client/auth) don't need to know about either
 // downstream system individually.
-function notify({ type, title, message, actorId }) {
-  activityService.record({ type, message, actorId })
-  notificationService.record({ type, title, message })
+async function notify({ type, title, message, actorId }) {
+  await activityService.record({ type, message, actorId })
+  await notificationService.record({ type, title, message })
 }
 
 module.exports = { notify }

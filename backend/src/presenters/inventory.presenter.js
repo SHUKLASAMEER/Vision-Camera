@@ -16,10 +16,6 @@ function scanInStock(code, actor) {
   return inventoryService.scanIntoStock(code, actor)
 }
 
-function importInStock(rows, actor) {
-  return inventoryService.importIntoStock(rows, actor)
-}
-
 function updateInStock(id, payload, actor) {
   return inventoryService.updateInStock(id, payload, actor)
 }
@@ -57,7 +53,6 @@ module.exports = {
   getInStockById,
   createInStock,
   scanInStock,
-  importInStock,
   updateInStock,
   deleteInStock,
   sellInStock,

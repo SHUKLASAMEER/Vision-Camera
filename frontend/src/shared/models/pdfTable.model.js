@@ -61,24 +61,25 @@ function toRow(cells, columns) {
   return row
 }
 
-// A long value continues on a close line below that has no quantity itself.
-function isContinuation(line, row, previous, qtyIndex) {
+// A long value continues on a close line below. Such a line has nothing in the
+// anchor column (for example quantity), which every real row fills.
+function isContinuation(line, row, previous, anchorIndex) {
   return (
     previous !== null &&
-    qtyIndex !== -1 &&
+    anchorIndex !== -1 &&
     previous.y - line.y <= line.height * WRAPPED_LINE_GAP &&
-    !row[qtyIndex] &&
-    Boolean(previous.row[qtyIndex]) &&
+    !row[anchorIndex] &&
+    Boolean(previous.row[anchorIndex]) &&
     line.cells.length < previous.cellCount
   )
 }
 
-function toRows(lines, columns, qtyIndex) {
+function toRows(lines, columns, anchorIndex) {
   const rows = []
   let previous = null
   for (const line of lines) {
     const row = toRow(line.cells, columns)
-    if (isContinuation(line, row, previous, qtyIndex)) {
+    if (isContinuation(line, row, previous, anchorIndex)) {
       const joined = previous.row.map((text, index) => `${text} ${row[index]}`.trim())
       rows[rows.length - 1] = joined
       previous = { ...previous, row: joined, y: line.y }
@@ -94,18 +95,18 @@ const getTexts = (line) => line.cells.map((cell) => cell.text)
 
 // pages: one array of { str, x, y, width, height } per page. Returns rows of
 // cells with the header first, or [] when no header line is found.
-export function tableFromPdfPages(pages) {
+export function tableFromPdfPages(pages, schema) {
   const pageLines = pages.map(toLines)
-  const headerPage = pageLines.findIndex((lines) => lines.some((line) => matchHeader(getTexts(line))))
+  const headerPage = pageLines.findIndex((lines) => lines.some((line) => matchHeader(getTexts(line), schema)))
   if (headerPage === -1) return []
 
-  const headerIndex = pageLines[headerPage].findIndex((line) => matchHeader(getTexts(line)))
+  const headerIndex = pageLines[headerPage].findIndex((line) => matchHeader(getTexts(line), schema))
   const header = pageLines[headerPage][headerIndex]
   const titles = getTexts(header)
   const bodyPages = [pageLines[headerPage].slice(headerIndex + 1), ...pageLines.slice(headerPage + 1)]
-    .map((lines) => lines.filter((line) => !matchHeader(getTexts(line))))
+    .map((lines) => lines.filter((line) => !matchHeader(getTexts(line), schema)))
 
   const columns = measureColumns(header.cells, bodyPages.flat())
-  const qtyIndex = matchHeader(titles).indexOf('qty')
-  return [titles, ...bodyPages.flatMap((lines) => toRows(lines, columns, qtyIndex))]
+  const anchorIndex = matchHeader(titles, schema).indexOf(schema.anchorField)
+  return [titles, ...bodyPages.flatMap((lines) => toRows(lines, columns, anchorIndex))]
 }

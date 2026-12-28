@@ -1,12 +1,14 @@
-const inventoryRepository = require('../repositories/inventory.repository.mock')
-const soldRepository = require('../repositories/sold.repository.mock')
-const clientRepository = require('../repositories/client.repository.mock')
+const inventoryRepository = require('../repositories/inventory.repository')
+const soldRepository = require('../repositories/sold.repository')
+const clientRepository = require('../repositories/client.repository')
 const activityService = require('../services/activity.service')
 
-function getStats() {
-  const inStock = inventoryRepository.getAll()
-  const sold = soldRepository.getAll()
-  const clients = clientRepository.getAll()
+async function getStats() {
+  const [inStock, sold, clients] = await Promise.all([
+    inventoryRepository.getAll(),
+    soldRepository.getAll(),
+    clientRepository.getAll(),
+  ])
 
   const availableStock = inStock.reduce((sum, item) => sum + Number(item.qty || 0), 0)
   const soldCount = sold.reduce((sum, item) => sum + Number(item.qty || 0), 0)
