@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { FileUp, Plus, QrCode, ScanLine } from 'lucide-react'
 import PageHeader from '@/shared/components/PageHeader'
 import Button from '@/shared/components/Button'
 import Field from '@/shared/components/Field'
@@ -8,6 +8,9 @@ import ConfirmDialog from '@/shared/components/ConfirmDialog'
 import DetailsModal from '@/shared/components/DetailsModal'
 import InventoryFormModal from '@/modules/inventory/views/components/InventoryFormModal'
 import SellModal from '@/modules/inventory/views/components/SellModal'
+import ImportModal from '@/modules/inventory/views/components/ImportModal'
+import QrLabelModal from '@/modules/inventory/views/components/QrLabelModal'
+import QrScanModal from '@/modules/inventory/views/components/QrScanModal'
 import { useInStockPresenter } from '@/modules/inventory/presenters/useInStockPresenter'
 
 function InStockView() {
@@ -22,6 +25,12 @@ function InStockView() {
     onFilterChange,
     onSort,
     onAddNew,
+    onImport,
+    importModalProps,
+    onScanQr,
+    onCreateLabels,
+    qrScanModalProps,
+    qrLabelModalProps,
     confirmDialogProps,
     detailsModalProps,
     form,
@@ -34,10 +43,24 @@ function InStockView() {
         title="Instock"
         subtitle="Smart stock management to optimize inventory and cut costs."
         action={
-          <Button onClick={onAddNew}>
-            <Plus size={16} />
-            Add New
-          </Button>
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button variant="outline" onClick={onCreateLabels}>
+              <QrCode size={16} />
+              Create QR Labels
+            </Button>
+            <Button variant="outline" onClick={onScanQr}>
+              <ScanLine size={16} />
+              Scan QR
+            </Button>
+            <Button variant="outline" onClick={onImport}>
+              <FileUp size={16} />
+              Import
+            </Button>
+            <Button onClick={onAddNew}>
+              <Plus size={16} />
+              Add New
+            </Button>
+          </div>
         }
       />
 
@@ -87,6 +110,9 @@ function InStockView() {
       </div>
 
       <InventoryFormModal {...form} />
+      <ImportModal {...importModalProps} />
+      <QrScanModal {...qrScanModalProps} />
+      <QrLabelModal {...qrLabelModalProps} />
       <SellModal {...sellForm} />
       <DetailsModal {...detailsModalProps} />
       <ConfirmDialog {...confirmDialogProps} confirmLabel="Delete" />

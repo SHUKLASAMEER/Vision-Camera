@@ -5,6 +5,8 @@ const authorize = require('../middleware/authorize.middleware')
 const { ROLES } = require('../constants/roles')
 const {
   createInStockValidation,
+  scanInStockValidation,
+  importInStockValidation,
   updateInStockValidation,
   sellInStockValidation,
   createSoldValidation,
@@ -21,6 +23,20 @@ router.post(
   anyRole,
   createInStockValidation,
   inventoryController.createInStock,
+)
+router.post(
+  '/in-stock/scan',
+  authenticate,
+  anyRole,
+  scanInStockValidation,
+  inventoryController.scanInStock,
+)
+router.post(
+  '/in-stock/import',
+  authenticate,
+  anyRole,
+  importInStockValidation,
+  inventoryController.importInStock,
 )
 router.put(
   '/in-stock/:id',

@@ -11,6 +11,7 @@ import {
   toSellPayload,
   validateSellForm,
   CONDITION_OPTIONS,
+  toExtraDetails,
 } from '@/modules/inventory/models/inventory.model'
 
 const INITIAL_FILTERS = { clientName: '', partCode: '', condition: '', productName: '' }
@@ -251,6 +252,7 @@ export function useSoldPresenter() {
           { label: 'Device Condition', value: viewingItem.condition },
           { label: 'Sale Date', value: viewingItem.saleDate },
           { label: 'Remarks', value: viewingItem.remarks },
+          ...toExtraDetails(viewingItem),
         ]
       : [],
   }

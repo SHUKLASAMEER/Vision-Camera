@@ -1,6 +1,8 @@
 const inventoryRepository = require('../repositories/inventory.repository.mock')
 const soldRepository = require('../repositories/sold.repository.mock')
+const scannedLabelRepository = require('../repositories/scannedLabel.repository.mock')
 const { notify } = require('../services/notify')
+const { parseQrCode } = require('../utils/qrCode')
 const { applySearch, applyFilters, applySort } = require('../utils/queryHelpers')
 
 const IN_STOCK_SEARCH_FIELDS = ['terminalId', 'partName', 'partCode', 'supplierName', 'location']
@@ -15,6 +17,12 @@ function notFoundError(message) {
 function badRequestError(message) {
   const error = new Error(message)
   error.statusCode = 400
+  return error
+}
+
+function conflictError(message) {
+  const error = new Error(message)
+  error.statusCode = 409
   return error
 }
 
@@ -42,6 +50,98 @@ function addInStock(payload, actor) {
   return item
 }
 
+function isSameProduct(item, product) {
+  return ['partName', 'partCode', 'supplierName', 'warrantyEnd'].every(
+    (field) => String(item[field] ?? '').toLowerCase() === product[field].toLowerCase(),
+  )
+}
+
+// New values win, but a blank never wipes out a value that is already there.
+function mergeExtraFields(current = {}, incoming = {}) {
+  const updates = Object.entries(incoming).filter(([name, value]) => value !== '' || !(name in current))
+  return { ...current, ...Object.fromEntries(updates) }
+}
+
+// Adds to the matching in-stock row, or creates one for a new product.
+function addToStock(product) {
+  const existing = inventoryRepository.getAll().find((item) => isSameProduct(item, product))
+  const item = existing
+    ? inventoryRepository.update(existing.id, {
+        qty: existing.qty + product.qty,
+        extraFields: mergeExtraFields(existing.extraFields, product.extraFields),
+      })
+    : inventoryRepository.add({
+        ...product,
+        purchaseDate: product.purchaseDate || new Date().toISOString().slice(0, 10),
+      })
+  return { item, isNew: !existing }
+}
+
+function toImportedProduct(row) {
+  const text = (field) => (row[field] ?? '').trim()
+  return {
+    terminalId: text('terminalId') || undefined,
+    partName: text('partName'),
+    partCode: text('partCode'),
+    supplierName: text('supplierName'),
+    qty: row.qty,
+    purchaseDate: text('purchaseDate'),
+    warrantyEnd: text('warrantyEnd'),
+    location: text('location'),
+    notes: text('notes'),
+    extraFields: row.extraFields ?? {},
+  }
+}
+
+// Rows are fully validated before this runs, so an import is all or nothing.
+function importIntoStock(rows, actor) {
+  const products = rows.map(toImportedProduct)
+  const created = products.map(addToStock).filter(({ isNew }) => isNew).length
+  const totalQty = products.reduce((sum, product) => sum + product.qty, 0)
+
+  notify({
+    type: 'inventory.created',
+    title: 'Inventory Imported',
+    message: `Imported ${rows.length} row(s) from a file (${totalQty} unit(s)).`,
+    actorId: actor?.id,
+  })
+  return { created, updated: rows.length - created, totalQty }
+}
+
+function addScannedLabel({ serial, product }, actor) {
+  if (scannedLabelRepository.has(serial)) {
+    throw conflictError(`This label (${serial}) has already been added to inventory.`)
+  }
+
+  const { item } = addToStock(product)
+  scannedLabelRepository.add(serial, item.id)
+
+  notify({
+    type: 'inventory.created',
+    title: 'Inventory Added by QR',
+    message: `Scanned ${product.qty} unit(s) of "${item.partName}" into stock (${item.qty} total).`,
+    actorId: actor?.id,
+  })
+  return { status: 'added', item, addedQty: product.qty }
+}
+
+// App labels go straight into stock. Any other code can't be trusted to be a
+// unique unit, so it changes nothing: the user confirms the details in a form.
+function scanIntoStock(rawCode, actor) {
+  const parsed = parseQrCode(rawCode)
+  if (parsed.type === 'invalid') throw badRequestError('This QR label is incomplete or damaged.')
+  if (parsed.type === 'label') return addScannedLabel(parsed, actor)
+
+  const matches = inventoryRepository
+    .getAll()
+    .filter((item) => String(item.partCode).toLowerCase() === parsed.code.toLowerCase())
+  return {
+    status: 'needs_details',
+    code: parsed.code,
+    match: matches.length === 1 ? matches[0] : null,
+  }
+}
+
 function updateInStock(id, payload, actor) {
   const item = inventoryRepository.update(id, payload)
   if (!item) return null
@@ -57,6 +157,8 @@ function updateInStock(id, payload, actor) {
 function removeInStock(id, actor) {
   const item = inventoryRepository.remove(id)
   if (!item) return null
+  // A deleted row was likely a mistake, so let its labels be scanned again.
+  scannedLabelRepository.removeByInStockId(item.id)
   notify({
     type: 'inventory.deleted',
     title: 'Inventory Deleted',
@@ -149,6 +251,7 @@ function sellFromInStock(inStockId, payload, actor) {
     saleDate: payload.saleDate,
     remarks: payload.remarks ?? '',
     inStockItemId: source.id,
+    extraFields: source.extraFields,
   })
 
   notify({
@@ -180,6 +283,7 @@ function restoreSold(soldId, actor) {
       purchaseDate: new Date().toISOString().slice(0, 10),
       warrantyEnd: soldItem.warrantEnd,
       location: soldItem.location,
+      extraFields: soldItem.extraFields,
     })
   }
 
@@ -197,6 +301,8 @@ module.exports = {
   listInStock,
   getInStockById,
   addInStock,
+  scanIntoStock,
+  importIntoStock,
   updateInStock,
   removeInStock,
   listSold,

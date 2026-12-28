@@ -15,9 +15,10 @@ function Modal({ open, title, onClose, children, maxWidthClassName = 'max-w-lg' 
 
   if (!open) return null
 
+  // Above the MUI sidebar (1200), below dropdowns opened inside it (1300).
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4 py-8"
+      className="fixed inset-0 z-[1250] flex items-center justify-center bg-black/40 px-4 py-8"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}

@@ -30,6 +30,29 @@ const createInStock = asyncHandler(async (req, res) => {
   return success(res, { statusCode: httpStatus.CREATED, message: 'In-stock item added.', data: item })
 })
 
+const scanInStock = asyncHandler(async (req, res) => {
+  if (respondIfInvalid(req, res)) return
+  const result = inventoryPresenter.scanInStock(req.body.code, req.user)
+  if (result.status === 'added') {
+    return success(res, {
+      statusCode: httpStatus.CREATED,
+      message: 'Scanned item added to stock.',
+      data: result,
+    })
+  }
+  return success(res, { message: 'Product details are needed for this code.', data: result })
+})
+
+const importInStock = asyncHandler(async (req, res) => {
+  if (respondIfInvalid(req, res)) return
+  const summary = inventoryPresenter.importInStock(req.body.rows, req.user)
+  return success(res, {
+    statusCode: httpStatus.CREATED,
+    message: 'Inventory imported.',
+    data: summary,
+  })
+})
+
 const updateInStock = asyncHandler(async (req, res) => {
   if (respondIfInvalid(req, res)) return
   const item = inventoryPresenter.updateInStock(req.params.id, req.body, req.user)
@@ -92,6 +115,8 @@ const restoreSold = asyncHandler(async (req, res) => {
 module.exports = {
   getInStock,
   createInStock,
+  scanInStock,
+  importInStock,
   updateInStock,
   deleteInStock,
   sellInStock,

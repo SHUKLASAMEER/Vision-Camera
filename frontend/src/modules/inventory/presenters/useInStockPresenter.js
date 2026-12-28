@@ -4,7 +4,12 @@ import { useToast } from '@/shared/hooks/useToast'
 import { useConfirmDialog } from '@/shared/hooks/useConfirmDialog'
 import { toSearchableOptions } from '@/shared/utils/searchableOptions'
 import { getInStockColumns } from '@/modules/inventory/presenters/inStockColumns'
+import { useImportPresenter } from '@/modules/inventory/presenters/useImportPresenter'
+import { useQrLabelPresenter } from '@/modules/inventory/presenters/useQrLabelPresenter'
+import { useQrScanPresenter } from '@/modules/inventory/presenters/useQrScanPresenter'
 import {
+  getExtraFieldNames,
+  toExtraDetails,
   toInStockFormValues,
   toInStockPayload,
   toSellFormValues,
@@ -26,7 +31,7 @@ function validateInStockForm(values) {
 }
 
 export function useInStockPresenter() {
-  const { showSuccess, showError } = useToast()
+  const { showSuccess, showError, showInfo } = useToast()
   const { confirm, dialogProps: confirmDialogProps } = useConfirmDialog()
 
   const [rows, setRows] = useState([])
@@ -76,6 +81,8 @@ export function useInStockPresenter() {
     [rows],
   )
 
+  const extraFieldNames = useMemo(() => getExtraFieldNames(rows), [rows])
+
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
   }
@@ -101,10 +108,31 @@ export function useInStockPresenter() {
     setFormOpen(true)
   }
 
+  // A supplier's own QR only carries a code. A known product opens with one
+  // more unit filled in; an unknown one opens as a new item with that code.
+  const openScannedForm = ({ code, match }) => {
+    if (match) {
+      openEditForm({ ...match, qty: match.qty + 1 })
+      showInfo(`${match.partName} found. Quantity raised by 1, save to confirm.`)
+      return
+    }
+    openAddForm()
+    setFormValues({ ...toInStockFormValues(), partCode: code, qty: 1 })
+    showInfo('Code scanned. Fill in the remaining details to add it.')
+  }
+
+  const qrScan = useQrScanPresenter({ onAdded: load, onNeedsDetails: openScannedForm })
+  const qrLabel = useQrLabelPresenter()
+  const fileImport = useImportPresenter({ onImported: load })
+
   const closeForm = () => setFormOpen(false)
 
   const setFormField = (key, value) => {
     setFormValues((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const setFormExtraField = (name, value) => {
+    setFormValues((prev) => ({ ...prev, extraFields: { ...prev.extraFields, [name]: value } }))
   }
 
   const submitForm = async (event) => {
@@ -200,15 +228,19 @@ export function useInStockPresenter() {
           { label: 'Status', value: viewingItem.status },
           { label: 'Location', value: viewingItem.location },
           { label: 'Notes', value: viewingItem.notes },
+          ...toExtraDetails(viewingItem),
         ]
       : [],
   }
 
   const columns = getInStockColumns({
+    rows,
+    extraFieldNames,
     onView: openView,
     onEdit: openEditForm,
     onDelete: handleDelete,
     onSell: openSellForm,
+    onCreateLabel: qrLabel.openForm,
   })
 
   return {
@@ -222,6 +254,12 @@ export function useInStockPresenter() {
     onFilterChange: handleFilterChange,
     onSort: handleSort,
     onAddNew: openAddForm,
+    onImport: fileImport.openImport,
+    importModalProps: fileImport.modalProps,
+    onScanQr: qrScan.openScanner,
+    onCreateLabels: () => qrLabel.openForm(),
+    qrScanModalProps: qrScan.modalProps,
+    qrLabelModalProps: qrLabel.modalProps,
     confirmDialogProps,
     detailsModalProps,
     form: {
@@ -231,7 +269,9 @@ export function useInStockPresenter() {
       submitting: formSubmitting,
       isEditing: Boolean(editingId),
       onClose: closeForm,
+      extraFieldNames,
       onChange: setFormField,
+      onChangeExtra: setFormExtraField,
       onSubmit: submitForm,
     },
     sellForm: {

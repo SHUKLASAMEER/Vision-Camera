@@ -1,6 +1,15 @@
 export const INVENTORY_STATUS_OPTIONS = ['In Stock', 'Low Stock']
 export const CONDITION_OPTIONS = ['Good', 'Not Good']
 
+// Every extra field name used by these items, in the order first seen.
+export function getExtraFieldNames(items) {
+  return [...new Set(items.flatMap((item) => Object.keys(item.extraFields ?? {})))]
+}
+
+export function toExtraDetails(item) {
+  return Object.entries(item.extraFields ?? {}).map(([label, value]) => ({ label, value }))
+}
+
 export function toInStockFormValues(item) {
   return {
     terminalId: item?.terminalId ?? '',
@@ -13,6 +22,7 @@ export function toInStockFormValues(item) {
     status: item?.status ?? INVENTORY_STATUS_OPTIONS[0],
     location: item?.location ?? '',
     notes: item?.notes ?? '',
+    extraFields: item?.extraFields ?? {},
   }
 }
 

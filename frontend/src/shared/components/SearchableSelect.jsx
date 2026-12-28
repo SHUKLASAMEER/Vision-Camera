@@ -175,7 +175,7 @@ function SearchableSelect({
             ref={listRef}
             role="listbox"
             style={{ position: 'fixed', top: position.top, left: position.left, width: position.width }}
-            className="z-50 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+            className="z-[1300] max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
           >
             {showClearRow && (
               <li>

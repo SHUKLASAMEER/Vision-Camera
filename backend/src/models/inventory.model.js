@@ -15,6 +15,7 @@ function createInStockItem({
   status = INVENTORY_STATUS.IN_STOCK,
   location = '',
   notes = '',
+  extraFields = {},
   createdAt,
   updatedAt,
 }) {
@@ -31,6 +32,7 @@ function createInStockItem({
     status,
     location,
     notes,
+    extraFields, // Columns from an imported file that have no field of their own.
     createdAt: createdAt ?? now,
     updatedAt: updatedAt ?? now,
   }
@@ -56,6 +58,7 @@ function createSoldItem({
   saleDate,
   remarks = '',
   inStockItemId = null,
+  extraFields = {},
   createdAt,
 }) {
   const now = new Date().toISOString()
@@ -79,6 +82,7 @@ function createSoldItem({
     saleDate: saleDate ?? now.slice(0, 10),
     remarks,
     inStockItemId,
+    extraFields,
     createdAt: createdAt ?? now,
   }
 }

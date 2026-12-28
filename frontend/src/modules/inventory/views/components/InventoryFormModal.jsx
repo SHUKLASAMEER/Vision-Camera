@@ -3,7 +3,18 @@ import Field from '@/shared/components/Field'
 import Button from '@/shared/components/Button'
 import { INVENTORY_STATUS_OPTIONS } from '@/modules/inventory/models/inventory.model'
 
-function InventoryFormModal({ open, isEditing, values, errors, submitting, onChange, onSubmit, onClose }) {
+function InventoryFormModal({
+  open,
+  isEditing,
+  values,
+  errors,
+  submitting,
+  extraFieldNames,
+  onChange,
+  onChangeExtra,
+  onSubmit,
+  onClose,
+}) {
   return (
     <Modal open={open} title={isEditing ? 'Edit In-Stock Item' : 'Add In-Stock Item'} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
@@ -68,6 +79,14 @@ function InventoryFormModal({ open, isEditing, values, errors, submitting, onCha
             value={values.notes}
             onChange={(e) => onChange('notes', e.target.value)}
           />
+          {extraFieldNames.map((name) => (
+            <Field
+              key={name}
+              label={name}
+              value={values.extraFields[name] ?? ''}
+              onChange={(e) => onChangeExtra(name, e.target.value)}
+            />
+          ))}
         </div>
 
         <div className="flex justify-end gap-3">

@@ -1,6 +1,12 @@
 import DropdownMenu from '@/shared/components/DropdownMenu'
 
-export function getInStockColumns({ onView, onEdit, onDelete, onSell }) {
+// Shown only once some product has a value, to keep the table narrow.
+const OPTIONAL_COLUMNS = [
+  { key: 'location', label: 'Location' },
+  { key: 'notes', label: 'Notes' },
+]
+
+export function getInStockColumns({ rows, extraFieldNames, onView, onEdit, onDelete, onSell, onCreateLabel }) {
   return [
     { key: 'terminalId', label: 'Terminal ID' },
     { key: 'partName', label: 'Part Name', sortable: true },
@@ -9,6 +15,12 @@ export function getInStockColumns({ onView, onEdit, onDelete, onSell }) {
     { key: 'qty', label: 'QTY', sortable: true },
     { key: 'purchaseDate', label: 'Purchase Date' },
     { key: 'warrantyEnd', label: 'Warranty End' },
+    ...OPTIONAL_COLUMNS.filter(({ key }) => rows.some((row) => row[key])),
+    ...extraFieldNames.map((name) => ({
+      key: `extra:${name}`,
+      label: name,
+      render: (row) => row.extraFields?.[name],
+    })),
     {
       key: 'status',
       label: 'Status',
@@ -33,6 +45,7 @@ export function getInStockColumns({ onView, onEdit, onDelete, onSell }) {
             { label: 'View Details', onClick: () => onView(row) },
             { label: 'Edit', onClick: () => onEdit(row) },
             { label: 'Mark Sold', onClick: () => onSell(row) },
+            { label: 'Create QR Labels', onClick: () => onCreateLabel(row) },
             { label: 'Delete', onClick: () => onDelete(row), danger: true },
           ]}
         />

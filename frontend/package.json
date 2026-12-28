@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
+    "test": "node --test test/",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -17,9 +18,13 @@
     "@tailwindcss/vite": "^4.3.3",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.25.0",
+    "pdfjs-dist": "^5.6.205",
+    "qr-scanner": "^1.4.2",
+    "qrcode": "^1.5.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.1",
+    "read-excel-file": "^9.3.32",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
